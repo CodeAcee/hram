@@ -18,6 +18,8 @@ npm run dev   # http://localhost:4321
 - `src/components/`: перший екран, форма записки, пожертва, контакти.
 - `src/scripts/rays.ts`: власний WebGL-шейдер променів.
 - `src/scripts/note.ts`: логіка форми. Сюди підключатиметься надсилання.
+- `src/pages/admin.astro`, `src/scripts/admin.ts`: макет кабінету храму (`/admin`) на вигаданих записках.
+- `src/data/notes.ts`: дні сорокоуста, живі й спочилі. Перевірка: `npm test`.
 - `src/assets/`: фото храму.
 
 ## Деплой

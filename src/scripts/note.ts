@@ -1,3 +1,5 @@
+import { today } from "../data/notes";
+
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 
 const form = $<HTMLFormElement>("note");
@@ -9,11 +11,6 @@ const err = $("err");
 const treba = () => form.querySelector<HTMLInputElement>("[name=treba]:checked")!;
 const kind = () => form.querySelector<HTMLInputElement>("[name=kind]:checked")?.value;
 const parse = () => names.value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
-
-const today = () => {
-  const d = new Date();
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-};
 
 const plural = new Intl.PluralRules("uk");
 const word = (n: number) => ({ one: "ім’я", few: "імені" } as Record<string, string>)[plural.select(n)] ?? "імен";

@@ -1,0 +1,80 @@
+---
+import Base from "../layouts/Base.astro";
+import { treby } from "../data/treby";
+---
+<Base title="Кабінет храму" description="Макет кабінету храму">
+  <p class="demo">Макет: усі записки й імена вигадані, позначки не зберігаються</p>
+  <main class="admin">
+    <h1 id="head">Записки</h1>
+    <p id="left" role="status"></p>
+    <div class="bar">
+      <label>Дата<input class="f" type="date" id="day" /></label>
+      <label class="wide">Пошук за ім’ям<input class="f" type="search" id="search" autocomplete="off" /></label>
+      <label class="wide">Треба
+        <select class="f" id="treba">
+          <option value="">Усі</option>
+          {treby.map((t) => <option value={t.id}>{t.title}</option>)}
+        </select>
+      </label>
+      <button type="button" class="btn alt" id="now">Сьогодні</button>
+      <button type="button" class="btn alt" id="all">Усі записки</button>
+      <button type="button" class="btn" id="print">Друк за день</button>
+    </div>
+    <table id="list"></table>
+  </main>
+</Base>
+<script>
+  import "../scripts/admin";
+</script>
+<style is:global>
+  .demo{background:var(--ink);color:#fff;font-size:16px;text-align:center;padding:8px 18px}
+  .admin{max-width:1140px;margin:auto;padding:28px max(4vw,16px) 60px}
+  .admin h1{font-size:clamp(30px,5vw,44px)}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}
+  .bar label{font-weight:700;flex:1 1 180px}
+  .bar .f{font-weight:400}
+  .bar .btn{padding:8px 18px}
+  .bar .btn:disabled{opacity:.5;cursor:default}
+  select{font:inherit;color:inherit}
+  #list{width:100%;border-collapse:collapse}
+  #list th{text-align:left;font:400 25px/1.2 var(--title);color:var(--red);padding:18px 0 6px}
+  #list .side th{font-size:34px;color:var(--deep);padding-top:32px;border-bottom:2px solid var(--red)}
+  #list td{border-top:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:middle}
+  #list small{display:block;font-size:16px;color:var(--soft)}
+  #list .pending{color:#8a4b00}
+  .names{font-size:23px;line-height:1.35}
+  .sum{width:150px}
+  .state{width:170px}
+  #list .acts{width:330px;padding-right:0;text-align:right}
+  .acts .btn{padding:8px 18px;min-width:130px}
+  .small{min-height:48px;padding:6px 10px;border:0;background:none;color:var(--red);text-decoration:underline;cursor:pointer}
+  .is-done .names{color:var(--soft)}
+  @media screen and (max-width:900px){
+    #list,#list tbody,#list tr,#list th,#list td{display:block}
+    #list tr:not(.group){padding:14px 0;border-top:1px solid var(--line)}
+    #list .side tr{padding:0;border:0}
+    #list td,#list .acts{width:auto;border:0;padding:0 0 6px;text-align:left}
+    .names{font-size:27px}
+    .acts{display:flex!important;flex-wrap:wrap;gap:8px}
+    .acts .btn{flex:1 1 100%;min-height:58px}
+  }
+  @media screen and (max-width:640px){
+    .bar .wide{display:none}
+    .bar .btn{flex:1 1 40%}
+  }
+  /* ponytail: на А4 вміщується близько 25 записок, далі буде другий аркуш; якщо замало, зменшити шрифт або друкувати у дві колонки */
+  @media print{
+    @page{size:A4;margin:12mm}
+    body,.admin *{background:#fff!important;color:#000!important}
+    .admin{padding:0;max-width:none}
+    .demo,.bar,#left,#list .sum,#list .state,#list .acts{display:none}
+    .admin h1{font-size:20pt}
+    #list th{font-size:15pt;padding:6pt 0 2pt;break-after:avoid}
+    #list .side th{font-size:20pt;padding-top:12pt;border-color:#000}
+    #list td{padding:3pt 0;border-color:#999}
+    #list tr{break-inside:avoid}
+    .names{font-size:17pt;line-height:1.25}
+    #list .names small{display:inline;font-size:11pt;margin-left:8pt}
+    #list.one tbody:not(.has-only),#list.one tr:not(.only):not(.group){display:none}
+  }
+</style>
