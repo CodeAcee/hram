@@ -1,0 +1,25 @@
+---
+import { Image } from "astro:assets";
+import photo from "../assets/hram.jpg";
+---
+<footer class="band">
+  <div class="in">
+    <div>
+      <h2>Як нас знайти</h2>
+      <dl>
+        <dt>Місто</dt><dd>Дніпро</dd>
+        <dt>Адреса і телефон</dt><dd>Додамо, щойно надасть храм</dd>
+        <dt>Розклад богослужінь</dt><dd>Додамо, щойно надасть храм</dd>
+      </dl>
+    </div>
+    <Image class="arch" src={photo} alt="Червоно-білий храм із дзвіницею" quality={85} />
+  </div>
+</footer>
+<style>
+  .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center}
+  dl{margin:20px 0 0}
+  dt{font-weight:700}
+  dd{margin:0 0 14px;color:var(--soft)}
+  .arch{aspect-ratio:1}
+  @media(max-width:640px){.in{grid-template-columns:minmax(0,1fr)}}
+</style>

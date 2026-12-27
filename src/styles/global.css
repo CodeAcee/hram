@@ -1,0 +1,24 @@
+/* Одна світла палітра: штукатурка, золото іконостаса, цегла храму */
+:root{color-scheme:light;--bg:#fffdf8;--ink:#2c1a16;--soft:#6a524a;--red:#7d1c26;--deep:#5d0f18;--pale:#fbefd2;--line:#d9bd83;--edge:#a98a4e;--glow:#ffe2a0;--title:Forum,"PT Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "PT Serif",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.08;margin:0;color:var(--red);text-wrap:balance}
+h2{font-size:clamp(32px,5vw,46px)}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #b27a12;outline-offset:3px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,18px)}
+.in{max-width:1140px;margin:auto}
+.hint{font-size:16px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 28px;border:0;border-radius:6px;background:var(--red);color:#fff;font-size:19px;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.arch{display:block;width:100%;height:auto;object-fit:cover;border-radius:50% 50% 6px 6px/36% 36% 6px 6px;border:5px solid #fff;outline:2px solid #b98a2e}
+.f{display:block;width:100%;min-height:52px;border:1.5px solid var(--edge);border-radius:6px;background:#fff;padding:8px 14px;margin-top:8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pick button,.pick label{min-height:48px;padding:8px 18px;border:1.5px solid var(--edge);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.pick [aria-pressed=true],.pick label:has(:checked){background:var(--pale);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.pick input{accent-color:var(--red);width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

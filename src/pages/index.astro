@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import NoteForm from "../components/NoteForm.astro";
+import Donate from "../components/Donate.astro";
+import Contacts from "../components/Contacts.astro";
+---
+<Base title="Свято-Хрестовоздвиженський храм, Дніпро" description="Подайте церковну записку онлайн: за здоров’я, за упокій, сорокоуст, молебень, панахида.">
+  <p class="demo">Прототип: записки поки нікуди не надсилаються</p>
+  <Hero />
+  <main>
+    <NoteForm />
+    <Donate />
+  </main>
+  <Contacts />
+</Base>
+<style>
+  .demo{background:var(--ink);color:#fff;font-size:15px;text-align:center;padding:8px 18px}
+</style>

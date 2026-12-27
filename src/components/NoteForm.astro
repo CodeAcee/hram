@@ -1,0 +1,86 @@
+---
+import { treby, sums } from "../data/treby";
+---
+<section class="band" id="zapyska">
+  <div class="in">
+    <h2>Подати записку</h2>
+    <form id="note" class="write" novalidate>
+      <fieldset class="treba">
+        <legend>Оберіть требу</legend>
+        {treby.map((t, i) => (
+          <label>
+            <input type="radio" name="treba" value={t.id} checked={i === 0} data-title={t.title} data-date={t.date} data-kind={t.kind} data-dead={t.dead} />
+            <b>{t.title}</b><span>{t.about}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="paper" id="paper">
+        <div class="head">
+          <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
+          <h3 id="title">{treby[0].title}</h3>
+        </div>
+        <div id="fields">
+          <fieldset id="kindBox" hidden>
+            <legend>За кого сорокоуст?</legend>
+            <div class="pick">
+              <label><input type="radio" name="kind" value="z" />За здоров’я</label>
+              <label><input type="radio" name="kind" value="u" />За упокій</label>
+            </div>
+          </fieldset>
+          <label class="t" for="names">Імена</label>
+          <p class="hint" id="namesHint">Кожне ім’я з нового рядка, у родовому відмінку (за кого?): Івана, Марії.</p>
+          <textarea id="names" rows="6" autocapitalize="words" spellcheck="false" aria-describedby="namesHint count"></textarea>
+          <p class="hint" id="count" aria-live="polite"></p>
+          <div id="dateBox" hidden>
+            <label class="t" for="date">Бажана дата</label>
+            <input class="f" type="date" id="date" />
+          </div>
+          <label class="t" for="sum">Добровільна пожертва, грн</label>
+          <div class="pick" data-sums="sum">
+            {sums.map((s) => <button type="button" value={s} aria-pressed="false">{s} грн</button>)}
+          </div>
+          <input class="f" id="sum" inputmode="numeric" placeholder="Інша сума" autocomplete="off" />
+          <p class="hint">Можна подати записку й без пожертви.</p>
+          <label class="ok"><input type="checkbox" id="agree" /><span>Погоджуюся, щоб храм використав ці імена для молитовного поминання.</span></label>
+          <p class="err" id="err" role="alert"></p>
+          <button class="btn">Надіслати записку</button>
+        </div>
+        <div id="done" class="done" tabindex="-1" hidden>
+          <p>Записку заповнено</p>
+          <ul id="doneNames"></ul>
+          <p id="doneSum"></p>
+          <button type="button" class="btn" id="again">Подати ще одну</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+<script>
+  import "../scripts/note";
+</script>
+<style>
+  .write{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);margin-top:30px;align-items:start}
+  fieldset{border:0;margin:0;padding:0}
+  legend{padding:0;font-weight:700;margin-bottom:8px}
+  .treba label{display:block;border-top:1px solid var(--line);padding:14px 14px 14px 52px;position:relative;cursor:pointer}
+  .treba label:last-child{border-bottom:1px solid var(--line)}
+  .treba label:has(:checked){background:var(--pale)}
+  .treba b{display:block;font:400 25px/1.15 var(--title);color:var(--red)}
+  .treba span{font-size:16px;color:var(--soft)}
+  .treba input{position:absolute;left:14px;top:17px;width:22px;height:22px;accent-color:var(--red);margin:0}
+  .paper{background:#fff;border:1px solid var(--line);box-shadow:0 0 0 7px #fff,0 0 0 8px var(--line),0 18px 40px #7a540f26;padding:clamp(20px,4vw,40px);margin:8px;scroll-margin-top:16px}
+  .head{text-align:center;margin-bottom:18px;color:var(--red)}
+  .head svg{width:34px;height:54px}
+  h3{font-size:clamp(31px,5vw,42px)}
+  .t{display:block;font-weight:700;margin-top:20px}
+  textarea{display:block;width:100%;border:0;border-top:1px solid var(--line);margin-top:10px;padding:0 6px;font-size:23px;line-height:44px;min-height:264px;resize:vertical;border-radius:0;background:repeating-linear-gradient(transparent 0 43px,var(--line) 43px 44px) local}
+  .ok{display:flex;gap:12px;margin:22px 0;font-size:16px;cursor:pointer}
+  .ok input{flex:none;width:24px;height:24px;accent-color:var(--red);margin:0}
+  .paper .btn{width:100%}
+  .err{color:#a3121f;font-weight:700;margin-bottom:12px}
+  .err:empty{display:none}
+  .done{text-align:center}
+  .done ul{list-style:none;padding:0;font-size:23px;margin:14px 0}
+  .done .btn{margin-top:20px}
+  @media(max-width:760px){.write{grid-template-columns:minmax(0,1fr)}}
+</style>

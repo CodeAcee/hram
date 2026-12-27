@@ -1,0 +1,13 @@
+dist/
+dist-gh/
+.astro/
+.vite/
+.claude/
+node_modules/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.vscode/
+.idea/
