@@ -11,12 +11,15 @@
 - Astro 7, статика, без UI-фреймворка. Одна страница `src/pages/index.astro`.
 - `src/data/treby.ts`: шесть треб и суммы. Флаги `date`, `kind`, `dead` управляют полями формы.
 - `src/components/`: `Header`, `Hero`, `Guide`, `NoteForm`, `Advice`, `Memorial`, `Temple`, `Donate`, `Contacts`.
-- `src/pages/admin.astro`: макет кабинета на вымышленных записках.
-- `src/scripts/note.ts`: логика формы. Место для отправки помечено `TODO`.
+- `src/pages/admin.astro`: кабинет. Без ключей Supabase показывает вымышленные записки, с ключами требует вход.
+- `supabase/`: таблицы с RLS, функция `submit-note`, уведомления в Telegram без имён, `attack.test.mjs`. Подключение описано в README.
+- Доступ к запискам даёт только роль `staff` в `app_metadata`, одного входа мало.
+- Правила проверки формы лежат в `supabase/functions/_shared/note.ts`, их используют и браузер, и сервер.
+- `src/scripts/note.ts`: логика формы. Отправляет записку в `submit-note`.
 - `src/scripts/rays.ts`: собственный WebGL-шейдер лучей.
 - `src/styles/global.css`: цвета и общие классы.
 
-Это прототип: записки никуда не уходят, оплаты нет, стоит `noindex`, сверху полоса «Прототип». Адрес, телефон и расписание стоят заглушками.
+Пока не заданы `PUBLIC_SUPABASE_URL` и `PUBLIC_SUPABASE_KEY`, это прототип: записки никуда не уходят. Оплаты нет, стоит `noindex`, сверху полоса «Прототип». Адрес, телефон и расписание стоят заглушками.
 
 ## Шаг 1. Запуск и GitHub Pages
 
@@ -94,7 +97,7 @@ jobs:
 
 ## Шаг 3. Приём записок
 
-GitHub Pages отдаёт только статику, нужен отдельный бэкенд. Вариант не утверждён, согласуй с разработчиком: Supabase (база, вход, функции) или Cloudflare Worker с базой. Моя рекомендация: Supabase.
+GitHub Pages отдаёт только статику, нужен отдельный бэкенд. Выбран Supabase. Код готов и проверен локально.
 
 Примерные поля записки: `id`, `treba`, `kind` (`z`/`u`, только сорокоуст), `names[]`, `service_date`, `amount`, `payment_status`, `created_at`. Выполнение отдельной таблицей: `note_id`, `day`, `done_at`.
 
@@ -141,6 +144,7 @@ GitHub Pages отдаёт только статику, нужен отдельн
 ## Проверка перед коммитом
 
 ```bash
+npm test
 npx astro check
 npx astro build --base /hram --outDir dist-gh
 ```

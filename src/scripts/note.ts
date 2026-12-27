@@ -1,4 +1,4 @@
-import { today } from "../data/notes";
+import { today, validate, yearAfter, type Field, type Result } from "../../supabase/functions/_shared/note.ts";
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 
@@ -64,13 +64,35 @@ const clearErr = () => {
   form.querySelectorAll("[aria-invalid]").forEach((x) => x.removeAttribute("aria-invalid"));
 };
 
-function check(): [string, HTMLElement] | null {
-  const t = treba().dataset;
-  if ("kind" in t && !kind()) return ["Оберіть: за здоров’я чи за упокій.", form.querySelector<HTMLElement>("[name=kind]")!];
-  if (!parse().length) return ["Впишіть хоча б одне ім’я.", names];
-  if ("date" in t && date.value && date.value < today()) return ["Ця дата вже минула. Оберіть іншу.", date];
-  if (!agree.checked) return ["Поставте позначку про згоду.", agree];
-  return null;
+const api = import.meta.env.PUBLIC_SUPABASE_URL;
+// той самий номер у повторних спробах: записка не запишеться двічі
+let id = crypto.randomUUID();
+const body = () => ({
+  id, treba: treba().value, kind: kind() ?? null, names: parse(), date: date.value || null,
+  amount: Number($("sum").value), agree: agree.checked, website: $("website").value,
+});
+const fieldOf: Record<Field, () => HTMLElement> = {
+  treba, names: () => names, date: () => date, sum: () => $("sum"), agree: () => agree,
+  kind: () => form.querySelector<HTMLElement>("[name=kind]")!,
+};
+function fail(r: Extract<Result, { error: string }>) {
+  err.textContent = r.error;
+  const f = fieldOf[r.field]();
+  f.setAttribute("aria-invalid", "true");
+  f.focus();
+}
+
+/** Порожній рядок, якщо записку прийнято */
+async function send(): Promise<string | Extract<Result, { error: string }>> {
+  try {
+    const r = await fetch(`${api}/functions/v1/submit-note`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()), signal: AbortSignal.timeout(20000),
+    });
+    if (r.ok) return "";
+    if (r.status === 422) return await r.json();
+    if (r.status === 429) return "Забагато записок за короткий час. Зачекайте 10 хвилин і спробуйте ще раз.";
+  } catch { /* немає зв'язку */ }
+  return "Не вдалося надіслати. Перевірте інтернет і натисніть ще раз: імена збережено на екрані.";
 }
 
 form.addEventListener("change", (e) => {
@@ -82,28 +104,39 @@ form.addEventListener("change", (e) => {
 });
 names.addEventListener("input", () => { refresh(); clearErr(); });
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const bad = check();
-  err.textContent = bad?.[0] ?? "";
-  if (bad) {
-    bad[1].setAttribute("aria-invalid", "true");
-    return bad[1].focus();
-  }
+  const submit = $<HTMLButtonElement>("submit");
+  if (submit.disabled) return;
+  clearErr();
+  const bad = validate(body());
+  if ("error" in bad) return fail(bad);
 
-  // TODO: надсилання записки й створення платежу monobank
+  if (api) {
+    submit.disabled = true;
+    submit.textContent = "Надсилаємо…";
+    const problem = await send();
+    submit.disabled = false;
+    submit.textContent = "Надіслати записку";
+    if (typeof problem === "object") return fail(problem);
+    if (problem) {
+      err.textContent = problem;
+      return;
+    }
+    id = crypto.randomUUID();
+  }
   $("doneNames").replaceChildren(...parse().map((n) => Object.assign(document.createElement("li"), { textContent: n })));
   const sum = Number($("sum").value);
-  $("doneSum").textContent = sum ? `Пожертва: ${sum} грн. На готовому сайті тут відкриється оплата.` : "Без пожертви.";
+  $("doneSum").textContent = sum ? `Пожертва: ${sum} грн. ${api ? "Оплату на сайті ще не підключено." : "На готовому сайті тут відкриється оплата."}` : "Без пожертви.";
   show(true);
   $("done").focus({ preventScroll: true });
   $("paper").scrollIntoView();
 });
 
 $("again").addEventListener("click", () => {
-  const id = treba().value;
+  const chosen = treba().value;
   form.reset();
-  form.querySelector<HTMLInputElement>(`[name=treba][value=${id}]`)!.checked = true;
+  form.querySelector<HTMLInputElement>(`[name=treba][value=${chosen}]`)!.checked = true;
   marks.forEach((m) => m());
   refresh();
   show(false);
@@ -134,5 +167,6 @@ $("give").addEventListener("click", () => {
 });
 
 date.min = today();
+date.max = yearAfter(today());
 marks.forEach((m) => m());
 refresh();

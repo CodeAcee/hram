@@ -20,4 +20,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=PT+Serif:wght@400;700&display=swap" />
   </head>
   <body><slot /></body>
+  <script>
+    // Переходи сторінкою без «#…» в адресі
+    const clean = () => history.replaceState(null, "", location.pathname + location.search);
+    document.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      const to = a && document.getElementById(a.hash.slice(1));
+      if (!to || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      to.scrollIntoView();
+      to.tabIndex = -1; // щоб клавіатура й екранний читач теж перейшли
+      to.focus({ preventScroll: true });
+    });
+    if (location.hash) addEventListener("load", () => {
+      // старі посилання з «#» і далі відкривають потрібне місце
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      clean();
+    });
+  </script>
 </html>

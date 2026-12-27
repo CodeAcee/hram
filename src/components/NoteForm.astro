@@ -1,5 +1,7 @@
 ---
 import { treby, sums } from "../data/treby";
+const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <section class="band" id="zapyska">
   <div class="in">
@@ -49,11 +51,13 @@ import { treby, sums } from "../data/treby";
           <input class="f" id="sum" inputmode="numeric" placeholder="Інша сума" autocomplete="off" />
           <p class="hint">Можна подати записку й без пожертви.</p>
           <label class="ok"><input type="checkbox" id="agree" /><span>Погоджуюся, щоб храм використав ці імена для молитовного поминання.</span></label>
+          <p class="hint"><a href={`${base}privacy/`}>Як ми бережемо ваші дані</a></p>
+          <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input id="website" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <p class="err" id="err" role="alert"></p>
-          <button class="btn">Надіслати записку</button>
+          <button class="btn" id="submit">Надіслати записку</button>
         </div>
         <div id="done" class="done" tabindex="-1" hidden>
-          <p>Записку заповнено</p>
+          <p>{live ? "Записку надіслано" : "Записку заповнено"}</p>
           <ul id="doneNames"></ul>
           <p id="doneSum"></p>
           <button type="button" class="btn" id="again">Подати ще одну</button>
@@ -107,6 +111,9 @@ import { treby, sums } from "../data/treby";
   .err:empty{display:none}
   @keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   [aria-invalid]{outline:3px solid #a3121f;outline-offset:3px}
+  .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .hint a{color:var(--red);display:inline-flex;align-items:center;min-height:44px}
+  .paper .btn:disabled{opacity:.7;cursor:progress}
   .done{text-align:center;outline:0;animation:soft .6s}
   .done>p:first-child{font:400 32px/1.1 var(--title);color:var(--red)}
   .done ul{list-style:none;padding:0;font-size:25px;margin:14px 0;overflow-wrap:anywhere}

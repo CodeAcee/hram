@@ -8,6 +8,7 @@ h2{font-size:clamp(32px,5vw,46px)}
 p{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:0}
 :focus-visible{outline:3px solid #b27a12;outline-offset:3px}
 .band{padding:clamp(40px,6vw,84px) max(5vw,18px)}
 .in{max-width:1140px;margin:auto}

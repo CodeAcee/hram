@@ -22,7 +22,12 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - run: npm test
       - run: npx astro build --base /hram --outDir dist-gh
+        env:
+          # публічні значення: Settings → Secrets and variables → Actions → Variables
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_KEY: ${{ vars.PUBLIC_SUPABASE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist-gh

@@ -1,25 +1,53 @@
 ---
 import Base from "../layouts/Base.astro";
 import { treby } from "../data/treby";
+const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
 ---
-<Base title="Кабінет храму" description="Макет кабінету храму">
-  <p class="demo">Макет: усі записки й імена вигадані, позначки не зберігаються</p>
-  <main class="admin">
-    <h1 id="head">Записки</h1>
-    <p id="left" role="status"></p>
+<Base title="Кабінет храму" description="Кабінет храму">
+  {!live && <p class="demo">Макет: усі записки й імена вигадані, позначки не зберігаються</p>}
+  <form id="login" class="login" hidden>
+    <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
+    <h1>Кабінет храму</h1>
+    <label for="email">Електронна пошта</label>
+    <input class="f" id="email" type="email" autocomplete="username" required />
+    <label for="password">Пароль</label>
+    <input class="f" id="password" type="password" autocomplete="current-password" required />
+    <p class="bad" id="loginErr" role="alert"></p>
+    <button class="btn" id="enter">Увійти</button>
+  </form>
+  <main class="admin" id="cabinet" hidden>
+    <div class="line">
+      <h1 id="head">Записки</h1>
+      <button type="button" class="quiet" id="out" hidden>Вийти</button>
+    </div>
+    <dl class="stats">
+      <div><dt>Записок</dt><dd id="total">0</dd></div>
+      <div><dt>Виконано</dt><dd id="count">0</dd></div>
+      <div><dt>Нових</dt><dd id="fresh">0</dd></div>
+      <div><dt>Очікують оплати</dt><dd id="wait">0</dd></div>
+    </dl>
+    <progress id="bar" aria-label="Виконано за день"></progress>
     <div class="bar">
-      <label>Дата<input class="f" type="date" id="day" /></label>
-      <label class="wide">Пошук за ім’ям<input class="f" type="search" id="search" autocomplete="off" /></label>
-      <label class="wide">Треба
+      <div class="days">
+        <button type="button" class="step" id="prev" aria-label="Попередній день"><svg viewBox="0 0 24 24" class="ar" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <label><span class="sr">Дата</span><input class="f" type="date" id="day" /></label>
+        <button type="button" class="step" id="next" aria-label="Наступний день"><svg viewBox="0 0 24 24" class="ar" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      </div>
+      <button type="button" class="btn alt" id="now">Сьогодні</button>
+      <button type="button" class="btn alt" id="all">Усі записки</button>
+      <button type="button" class="btn" id="print">Друк за день</button>
+    </div>
+    <div class="bar find">
+      <label>Пошук за ім’ям<input class="f" type="search" id="search" autocomplete="off" /></label>
+      <label>Треба
         <select class="f" id="treba">
           <option value="">Усі</option>
           {treby.map((t) => <option value={t.id}>{t.title}</option>)}
         </select>
       </label>
-      <button type="button" class="btn alt" id="now">Сьогодні</button>
-      <button type="button" class="btn alt" id="all">Усі записки</button>
-      <button type="button" class="btn" id="print">Друк за день</button>
     </div>
+    <p id="msg" role="status"></p>
+    <p id="left"></p>
     <table id="list"></table>
   </main>
 </Base>
@@ -28,46 +56,98 @@ import { treby } from "../data/treby";
 </script>
 <style is:global>
   .demo{background:var(--ink);color:#fff;font-size:16px;text-align:center;padding:8px 18px}
-  .admin{max-width:1140px;margin:auto;padding:28px max(4vw,16px) 60px}
-  .admin h1{font-size:clamp(30px,5vw,44px)}
-  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}
-  .bar label{font-weight:700;flex:1 1 180px}
-  .bar .f{font-weight:400}
-  .bar .btn{padding:8px 18px}
-  .bar .btn:disabled{opacity:.5;cursor:default}
+  .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .login{max-width:440px;margin:clamp(20px,9vh,90px) auto 40px;width:calc(100% - 36px);padding:56px clamp(22px,6vw,46px) 40px;background:#fff;border-radius:190px 190px 36px 36px;box-shadow:0 0 0 1.5px var(--line),0 24px 60px #7a540f2e}
+  .login svg{display:block;width:30px;height:48px;margin:0 auto 10px;color:var(--red)}
+  .login h1{text-align:center;font-size:38px;margin-bottom:14px}
+  .login label{display:block;font-weight:700;margin-top:18px}
+  .login .btn{width:100%;margin-top:22px}
+  .login .btn:disabled{opacity:.6;cursor:progress}
+  .bad{color:#8f1020;font-weight:700}
+  #loginErr{min-height:1.6em;margin-top:12px}
+  .admin{max-width:1140px;margin:auto;padding:24px max(4vw,16px) 60px}
+  .admin h1{font-size:clamp(30px,5vw,46px)}
+  .line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .quiet{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--pale);color:var(--red);font-weight:700;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+  .stats div{display:flex;flex-direction:column-reverse;background:var(--pale);border-radius:26px;padding:14px 20px}
+  .stats dt{font-size:16px;line-height:1.25;color:var(--soft)}
+  .stats dd{margin:0;font:400 38px/1.1 var(--title);color:var(--red)}
+  progress{appearance:none;display:block;width:100%;height:12px;margin-top:14px;border:0;border-radius:6px;overflow:hidden;background:#efe0bb}
+  progress::-webkit-progress-bar{background:#efe0bb}
+  progress::-webkit-progress-value{background:var(--red);border-radius:6px;transition:width .4s}
+  progress::-moz-progress-bar{background:var(--red);border-radius:6px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}
+  .bar .f{margin:0}
+  .bar .btn{padding:8px 22px}
+  .bar button:disabled{opacity:.45;cursor:default}
+  #print{margin-left:auto}
+  .days{display:flex;gap:8px}
+  .step{width:56px;height:56px;flex:none;border:0;border-radius:50%;background:var(--pale);color:var(--red);cursor:pointer}
+  .ar{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+  .find label{font-weight:700;flex:1 1 200px}
+  .find .f{font-weight:400;margin-top:6px}
   select{font:inherit;color:inherit}
+  #msg{margin-top:14px}
+  #msg:empty,#left:empty{display:none}
+  #left{margin-top:14px;font-size:20px;color:var(--soft)}
   #list{width:100%;border-collapse:collapse}
-  #list th{text-align:left;font:400 25px/1.2 var(--title);color:var(--red);padding:18px 0 6px}
+  #list[aria-busy]{opacity:.6;pointer-events:none}
+  #list th{text-align:left;font:400 26px/1.2 var(--title);color:var(--red);padding:22px 0 8px}
   #list .side th{font-size:34px;color:var(--deep);padding-top:32px;border-bottom:2px solid var(--red)}
+  #list .group th>span{margin-right:16px}
+  .group .all{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--pale);color:var(--red);font:700 16px/1.2 "PT Serif",Georgia,serif;cursor:pointer;vertical-align:middle}
   #list td{border-top:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:middle}
   #list small{display:block;font-size:16px;color:var(--soft)}
-  #list .pending{color:#8a4b00}
-  .names{font-size:23px;line-height:1.35}
+  #list .pending,#list .late{color:#8a4b00}
+  .names{font-size:24px;line-height:1.35;overflow-wrap:anywhere}
   .sum{width:150px}
-  .state{width:170px}
-  #list .acts{width:330px;padding-right:0;text-align:right}
-  .acts .btn{padding:8px 18px;min-width:130px}
-  .small{min-height:48px;padding:6px 10px;border:0;background:none;color:var(--red);text-decoration:underline;cursor:pointer}
+  .state{width:210px}
+  .chip{display:inline-block;padding:5px 14px;border-radius:18px;font-size:16px;line-height:1.3}
+  .chip.new{background:var(--red);color:#fff}
+  .chip.taken{background:var(--pale);color:var(--deep)}
+  .chip.ok{background:#e3efdc;color:#28501b}
+  #list .acts{width:240px;padding-right:0;text-align:right;white-space:nowrap}
+  .acts .btn{padding:8px 18px;min-width:138px}
+  .more{display:inline-block;position:relative;vertical-align:middle;margin-left:8px;text-align:left}
+  .more summary{display:grid;place-items:center;min-height:52px;min-width:64px;border-radius:26px;color:var(--red);font-weight:700;cursor:pointer;list-style:none}
+  .more summary::-webkit-details-marker{display:none}
+  .more summary:hover,.more[open] summary{background:var(--pale)}
+  .more div{position:absolute;z-index:5;right:0;top:calc(100% + 6px);min-width:230px;padding:8px;background:#fff;border-radius:22px;box-shadow:0 14px 40px #5d0f1833,0 0 0 1px var(--line)}
+  .more div button{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer}
+  .more div button:hover{background:var(--pale)}
+  .more .danger{color:#8f1020}
   .is-done .names{color:var(--soft)}
   @media screen and (max-width:900px){
-    #list,#list tbody,#list tr,#list th,#list td{display:block}
-    #list tr:not(.group){padding:14px 0;border-top:1px solid var(--line)}
-    #list .side tr{padding:0;border:0}
-    #list td,#list .acts{width:auto;border:0;padding:0 0 6px;text-align:left}
-    .names{font-size:27px}
-    .acts{display:flex!important;flex-wrap:wrap;gap:8px}
-    .acts .btn{flex:1 1 100%;min-height:58px}
+    #list,#list tbody,#list tr,#list th{display:block}
+    #list tr[data-id]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;margin-bottom:12px;padding:18px;border-radius:28px;background:#fff;box-shadow:inset 0 0 0 1.5px #ecd9ae}
+    #list tr.is-done{background:#f7f3e8}
+    #list td,#list .acts{display:block;width:auto;border:0;padding:0;text-align:left}
+    #list .names{grid-column:1/-1;font-size:28px}
+    #list .state{justify-self:end}
+    #list .acts{grid-column:1/-1;display:flex;margin-top:10px}
+    .acts .btn{flex:1;min-height:60px;font-size:20px}
+    .more{margin-left:auto}
+    .more summary{min-height:60px}
   }
   @media screen and (max-width:640px){
-    .bar .wide{display:none}
-    .bar .btn{flex:1 1 40%}
+    .admin{padding-top:16px}
+    .stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .stats div{flex-direction:row-reverse;align-items:center;gap:7px;padding:3px 13px;border-radius:18px}
+    .stats dd{font-size:23px}
+    .bar{gap:8px;margin-top:12px}
+    .days{width:100%}
+    .days label{flex:1}
+    .bar .btn{flex:1 1 28%;padding:6px 8px;font-size:16px;line-height:1.2;min-height:50px}
+    #print{margin:0}
+    .find label{flex-basis:130px}
   }
   /* ponytail: на А4 вміщується близько 25 записок, далі буде другий аркуш; якщо замало, зменшити шрифт або друкувати у дві колонки */
   @media print{
     @page{size:A4;margin:12mm}
     body,.admin *{background:#fff!important;color:#000!important}
     .admin{padding:0;max-width:none}
-    .demo,.bar,#left,#list .sum,#list .state,#list .acts{display:none}
+    .demo,.stats,progress,.bar,#left,#msg,.quiet,.group .all,#list .sum,#list .state,#list .acts{display:none!important}
     .admin h1{font-size:20pt}
     #list th{font-size:15pt;padding:6pt 0 2pt;break-after:avoid}
     #list .side th{font-size:20pt;padding-top:12pt;border-color:#000}

@@ -3,7 +3,7 @@
 Подання церковних записок онлайн. Статичний [Astro](https://astro.build).
 Перегляд: https://codeacee.github.io/hram/
 
-Зараз це прототип: записки нікуди не надсилаються, оплата не підключена, сторінка закрита від пошуковиків (`noindex` у `src/layouts/Base.astro`).
+Без ключів Supabase сайт працює як прототип: записки нікуди не надсилаються, а кабінет показує вигадані приклади. Оплата не підключена, сторінка закрита від пошуковиків (`noindex` у `src/layouts/Base.astro`).
 
 ## Локально
 
@@ -18,9 +18,56 @@ npm run dev   # http://localhost:4321
 - `src/components/`: шапка, перший екран, підказки (`Guide`), форма записки, поради (`Advice`), дні поминання (`Memorial`), про храм, пожертва, контакти.
 - `src/scripts/rays.ts`: власний WebGL-шейдер променів.
 - `src/scripts/note.ts`: логіка форми. Сюди підключатиметься надсилання.
-- `src/pages/admin.astro`, `src/scripts/admin.ts`: макет кабінету храму (`/admin`) на вигаданих записках.
+- `src/pages/admin.astro`, `src/scripts/admin.ts`: кабінет храму (`/admin`) зі входом за поштою й паролем.
 - `src/data/notes.ts`: дні сорокоуста, живі й спочилі. Перевірка: `npm test`.
 - `src/assets/`: фото храму.
+
+- `supabase/migrations/`: таблиці й права доступу.
+- `supabase/functions/submit-note/`: приймає записку, обмежує частоту, сповіщає в Telegram (без імен).
+- `supabase/functions/_shared/note.ts`: правила перевірки, спільні для форми й сервера.
+
+## Підключення Supabase
+
+1. Створіть проєкт на [supabase.com](https://supabase.com/dashboard), регіон у ЄС.
+2. Таблиці й функція:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref проєкту>
+   npx supabase db push
+   npx supabase functions deploy submit-note
+   ```
+
+3. Authentication → Sign In / Providers: вимкніть **Allow new users to sign up**. Мінімальна довжина пароля: 12.
+4. Telegram: створіть бота в [@BotFather](https://t.me/BotFather), додайте його в закриту групу храму. Скопіюйте `supabase/functions/.env.example` у `supabase/functions/.env.prod.local`, заповніть і виконайте:
+
+   ```bash
+   npx supabase secrets set --env-file supabase/functions/.env.prod.local
+   ```
+
+5. Працівник храму: Authentication → Users → Add user, далі в SQL Editor дайте йому доступ (без цього кабінет не відкриється):
+
+   ```sql
+   update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"staff"}' where email = '<пошта>';
+   ```
+
+6. Публічні значення для сайту (Settings → API Keys, ключ `sb_publishable_…`), потім перезапустіть деплой:
+
+   ```bash
+   gh variable set PUBLIC_SUPABASE_URL --body https://<ref>.supabase.co
+   gh variable set PUBLIC_SUPABASE_KEY --body sb_publishable_...
+   gh workflow run Deploy
+   ```
+
+Секретний ключ (`sb_secret_…`) і токен бота ніколи не додавайте в `PUBLIC_…`, у код чи в чат.
+
+## Перевірки
+
+```bash
+npm test             # правила форми, дні сорокоуста
+npx supabase start   # потрібен Docker
+npm run test:attack  # атаки на форму, базу й вхід, лише локально
+```
 
 ## Деплой
 

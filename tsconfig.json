@@ -1,1 +1,4 @@
-{ "extends": "astro/tsconfigs/strict", "exclude": ["dist", "dist-gh"] }
+{
+  "extends": "astro/tsconfigs/strict",
+  "exclude": ["dist", "dist-gh", "supabase/functions/submit-note"]
+}
