@@ -1,15 +1,25 @@
 ---
 import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import NoteForm from "../components/NoteForm.astro";
+import Guide from "../components/Guide.astro";
+import Advice from "../components/Advice.astro";
+import Memorial from "../components/Memorial.astro";
+import Temple from "../components/Temple.astro";
 import Donate from "../components/Donate.astro";
 import Contacts from "../components/Contacts.astro";
 ---
 <Base title="Свято-Хрестовоздвиженський храм, Дніпро" description="Подайте церковну записку онлайн: за здоров’я, за упокій, сорокоуст, молебень, панахида.">
   <p class="demo">Прототип: записки поки нікуди не надсилаються</p>
+  <Header />
   <Hero />
   <main>
+    <Guide />
     <NoteForm />
+    <Advice />
+    <Memorial />
+    <Temple />
     <Donate />
   </main>
   <Contacts />
@@ -17,3 +27,4 @@ import Contacts from "../components/Contacts.astro";
 <style>
   .demo{background:var(--ink);color:#fff;font-size:15px;text-align:center;padding:8px 18px}
 </style>
+ 

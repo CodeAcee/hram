@@ -18,12 +18,23 @@ const word = (n: number) => ({ one: "ім’я", few: "імені" } as Record<s
 function refresh() {
   const t = treba().dataset;
   $("title").textContent = t.title!;
+  $("more").textContent = t.more!;
   $("kindBox").hidden = !("kind" in t);
   $("dateBox").hidden = !("date" in t);
   const dead = "dead" in t || ("kind" in t && kind() === "u");
   $("namesHint").textContent = `Кожне ім’я з нового рядка, у родовому відмінку (за кого?): ${dead ? "Петра, Ганни" : "Івана, Марії"}.`;
   const n = parse().length;
   $("count").textContent = n ? `У записці ${n} ${word(n)}` : "";
+  light(n);
+}
+
+/** Одна свічка на кожне ім'я; наявні не чіпаємо, щоб горіли далі */
+const candles = $("candles");
+function light(n: number) {
+  const want = Math.min(n, 12);
+  while (candles.childElementCount > want) candles.lastElementChild!.remove();
+  while (candles.childElementCount < want) candles.append(document.createElement("i"));
+  $("tray").dataset.lit = String(want);
 }
 
 /** Кнопки з сумами + поле «інша сума» */
@@ -48,6 +59,11 @@ function show(done: boolean) {
   $("done").hidden = !done;
 }
 
+const clearErr = () => {
+  err.textContent = "";
+  form.querySelectorAll("[aria-invalid]").forEach((x) => x.removeAttribute("aria-invalid"));
+};
+
 function check(): [string, HTMLElement] | null {
   const t = treba().dataset;
   if ("kind" in t && !kind()) return ["Оберіть: за здоров’я чи за упокій.", form.querySelector<HTMLElement>("[name=kind]")!];
@@ -59,25 +75,29 @@ function check(): [string, HTMLElement] | null {
 
 form.addEventListener("change", (e) => {
   refresh();
-  err.textContent = "";
+  clearErr();
   if ((e.target as HTMLInputElement).name !== "treba") return;
   show(false);
   if (innerWidth < 761) $("paper").scrollIntoView();
 });
-names.addEventListener("input", refresh);
+names.addEventListener("input", () => { refresh(); clearErr(); });
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const bad = check();
   err.textContent = bad?.[0] ?? "";
-  if (bad) return bad[1].focus();
+  if (bad) {
+    bad[1].setAttribute("aria-invalid", "true");
+    return bad[1].focus();
+  }
 
   // TODO: надсилання записки й створення платежу monobank
   $("doneNames").replaceChildren(...parse().map((n) => Object.assign(document.createElement("li"), { textContent: n })));
   const sum = Number($("sum").value);
   $("doneSum").textContent = sum ? `Пожертва: ${sum} грн. На готовому сайті тут відкриється оплата.` : "Без пожертви.";
   show(true);
-  $("done").focus();
+  $("done").focus({ preventScroll: true });
+  $("paper").scrollIntoView();
 });
 
 $("again").addEventListener("click", () => {
@@ -88,6 +108,24 @@ $("again").addEventListener("click", () => {
   refresh();
   show(false);
   names.focus();
+});
+
+// «Подати» з підказок і днів поминання: одразу відкриває потрібну записку
+document.addEventListener("click", (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("[data-pick]");
+  if (!b) return;
+  const pick = (name: string, value?: string) => {
+    const r = value && form.querySelector<HTMLInputElement>(`[name=${name}][value=${value}]`);
+    if (r) r.checked = true;
+  };
+  pick("treba", b.dataset.pick);
+  pick("kind", b.dataset.for);
+  if (b.dataset.day) date.value = b.dataset.day;
+  show(false);
+  refresh();
+  clearErr();
+  $("paper").scrollIntoView();
+  names.focus({ preventScroll: true });
 });
 
 $("give").addEventListener("click", () => {

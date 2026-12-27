@@ -1,0 +1,57 @@
+---
+// Відповіді загальні; остаточний текст має погодити настоятель
+const faq = [
+  ["Чи можна подати записку без пожертви?", "Так. Пожертва добровільна, і сума може бути будь-якою."],
+  ["Яке ім’я писати: звичайне чи церковне?", "Пишіть ім’я, з яким людину хрестили. Якщо ви його не знаєте, запитайте священника."],
+  ["Чи потрібні прізвища?", "Ні. У записці пишуть лише імена."],
+  ["Чи можна подати записку за нехрещену людину?", "Порадьтеся про це зі священником храму. Він підкаже, як краще помолитися за неї."],
+  ["Хто побачить імена?", "Вони призначені лише для храму, щоб прочитати їх на молитві. Зараз сайт працює як прототип і нікуди їх не надсилає."],
+];
+---
+<section class="band" id="porady">
+  <div class="in">
+    <div>
+      <h2>Як підписати записку</h2>
+      <p class="lead">Імена пишуть у родовому відмінку. Запитайте себе: «За кого молимося?»</p>
+      <div class="pair">
+        <div class="good">
+          <h3>Добре</h3>
+          <ul><li>Івана</li><li>Марії</li><li>немовляти Софії</li><li>недужого Петра</li></ul>
+        </div>
+        <div class="bad">
+          <h3>Краще виправити</h3>
+          <ul><li>Іван</li><li>Марійка з роботи</li><li>Софія Петренко</li><li>моя родина</li></ul>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Часті запитання</h2>
+      <div class="faq">
+        {faq.map(([q, a], i) => <details name="faq" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,6vw,84px);align-items:start}
+  .lead{margin-top:12px;font-size:20px}
+  .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+  .pair>div{border-radius:90px 90px 28px 28px;padding:44px 18px 24px;text-align:center}
+  .good{background:var(--pale)}
+  .bad{box-shadow:inset 0 0 0 1.5px #ecd9ae}
+  h3{font-size:25px}
+  ul{list-style:none;margin:12px 0 0;padding:0;font-size:19px;line-height:1.9}
+  .bad ul{color:var(--soft)}
+  .faq{margin-top:20px;display:grid;gap:10px}
+  details{border-radius:24px;background:#fff;box-shadow:inset 0 0 0 1.5px #ecd9ae;interpolate-size:allow-keywords;transition:background .25s}
+  details[open]{background:var(--pale);box-shadow:none}
+  details::details-content{height:0;overflow:clip;transition:height .3s,content-visibility .3s allow-discrete}
+  details[open]::details-content{height:auto}
+  summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:14px 20px;font-weight:700;line-height:1.35;cursor:pointer;list-style:none;border-radius:24px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .3s}
+  [open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+  details p{padding:0 20px 20px}
+  @media(max-width:860px){.in{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:420px){.pair>div{padding:40px 10px 20px}ul{font-size:18px}h3{font-size:22px}}
+</style>

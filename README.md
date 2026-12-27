@@ -15,7 +15,7 @@ npm run dev   # http://localhost:4321
 ## Що де лежить
 
 - `src/data/treby.ts`: перелік треб, назви та описи.
-- `src/components/`: перший екран, форма записки, пожертва, контакти.
+- `src/components/`: шапка, перший екран, підказки (`Guide`), форма записки, поради (`Advice`), дні поминання (`Memorial`), про храм, пожертва, контакти.
 - `src/scripts/rays.ts`: власний WebGL-шейдер променів.
 - `src/scripts/note.ts`: логіка форми. Сюди підключатиметься надсилання.
 - `src/pages/admin.astro`, `src/scripts/admin.ts`: макет кабінету храму (`/admin`) на вигаданих записках.

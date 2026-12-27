@@ -1,25 +1,20 @@
----
-import { Image } from "astro:assets";
-import photo from "../assets/hram.jpg";
----
-<footer class="band">
+<footer class="band" id="kontakty">
   <div class="in">
-    <div>
-      <h2>Як нас знайти</h2>
-      <dl>
-        <dt>Місто</dt><dd>Дніпро</dd>
-        <dt>Адреса і телефон</dt><dd>Додамо, щойно надасть храм</dd>
-        <dt>Розклад богослужінь</dt><dd>Додамо, щойно надасть храм</dd>
-      </dl>
-    </div>
-    <Image class="arch" src={photo} alt="Червоно-білий храм із дзвіницею" quality={85} />
+    <h2>Як нас знайти</h2>
+    <dl>
+      <div><dt>Місто</dt><dd>Дніпро</dd></div>
+      <div><dt>Адреса і телефон</dt><dd>Додамо, щойно надасть храм</dd></div>
+      <div><dt>Розклад богослужінь</dt><dd>Додамо, щойно надасть храм</dd></div>
+    </dl>
+    <p class="end">Свято-Хрестовоздвиженський храм, Дніпро</p>
   </div>
 </footer>
 <style>
-  .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center}
-  dl{margin:20px 0 0}
-  dt{font-weight:700}
-  dd{margin:0 0 14px;color:var(--soft)}
-  .arch{aspect-ratio:1}
-  @media(max-width:640px){.in{grid-template-columns:minmax(0,1fr)}}
+  dl{margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  dl div{background:var(--pale);border-radius:28px;padding:24px}
+  dt{font:400 25px/1.15 var(--title);color:var(--red)}
+  dd{margin:8px 0 0}
+  .end{margin-top:40px;text-align:center;color:var(--soft);font-size:16px}
+  @media(max-width:760px){dl{grid-template-columns:minmax(0,1fr);gap:12px}}
+  @media(max-width:640px){.band{padding-bottom:120px}}
 </style>

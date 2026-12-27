@@ -1,0 +1,75 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const links = [
+  ["#yak", "Як подати"], ["#zapyska", "Записка"], ["#dni", "Дні поминання"],
+  ["#hram", "Про храм"], ["#kontakty", "Контакти"],
+];
+---
+<a class="skip" href="#zapyska">Перейти до записки</a>
+<div class="top">
+  <div class="row">
+    <a class="brand" href={base}>
+      <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
+      <span>Хресто&shy;воздвиженський храм</span>
+    </a>
+    <button class="burger" type="button" popovertarget="menu">Меню</button>
+    <nav id="menu" popover aria-label="Головне меню">
+      {links.map(([href, text]) => <a href={href}>{text}</a>)}
+      <a class="give" href="#pozhertva">Пожертва</a>
+      <button class="close" type="button" popovertarget="menu" popovertargetaction="hide">Закрити</button>
+    </nav>
+  </div>
+</div>
+<div class="dock off" id="dock">
+  <a class="btn" href="#zapyska">Подати записку</a>
+  <a class="btn alt" href="#pozhertva">Пожертва</a>
+</div>
+<script>
+  const menu = document.querySelector<HTMLElement>("#menu")!;
+  menu.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("a") && menu.matches(":popover-open")) menu.hidePopover();
+  });
+  // нижня панель не дублює кнопки, які вже на екрані, і не заважає писати
+  const dock = document.querySelector<HTMLElement>("#dock")!;
+  const seen = new Set<Element>();
+  const io = new IntersectionObserver((list) => {
+    list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+    dock.classList.toggle("off", seen.size > 0);
+  });
+  document.querySelectorAll(".hero, #zapyska, #pozhertva").forEach((x) => io.observe(x));
+</script>
+<style>
+  .skip{position:absolute;left:12px;top:-80px;z-index:40;background:#fff;color:var(--red);padding:12px 18px;border-radius:14px}
+  .skip:focus{top:12px}
+  .top{position:sticky;top:0;z-index:20;background:#fffaf0;border-bottom:1px solid #ecd9ae}
+  .row{max-width:1180px;margin:auto;padding:8px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px}
+  .brand{display:flex;align-items:center;gap:12px;min-height:48px;color:var(--red);font:400 23px/1.1 var(--title);text-decoration:none}
+  .brand svg{width:20px;height:32px;flex:none}
+  nav{display:flex;flex-wrap:wrap;gap:4px;border:0;padding:0;margin:0;background:none;color:inherit;position:static;width:auto;height:auto;overflow:visible}
+  nav a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:24px;color:var(--ink);text-decoration:none;font-size:17px;transition:background .2s,color .2s}
+  nav a:hover{background:var(--pale);color:var(--red)}
+  nav .give{background:var(--pale);color:var(--red);font-weight:700}
+  nav .give:hover{background:var(--glow)}
+  .burger,.close{display:none;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--pale);color:var(--red);font-weight:700;cursor:pointer}
+  .dock{display:none}
+  @media(max-width:900px){
+    @supports selector(:popover-open){
+      .burger{display:block}
+      nav{display:none}
+      nav:popover-open{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;position:fixed;inset:0 0 auto;width:100%;max-height:100dvh;overflow:auto;padding:22px 20px 26px;background:#fffaf0;border-radius:0 0 32px 32px;box-shadow:0 20px 60px #5d0f1840;animation:drop .35s cubic-bezier(.2,.8,.2,1)}
+      nav::backdrop{background:#2c1a1680}
+      nav a{min-height:58px;font:400 26px/1.1 var(--title);padding:0 20px}
+      nav .give{font-weight:400}
+      .close{display:block;min-height:54px;background:var(--red);color:#fff;margin-top:6px}
+    }
+  }
+  @keyframes drop{from{transform:translateY(-40px);opacity:0}}
+  @media(max-width:640px){
+    .row{flex-wrap:nowrap}
+    .brand{font-size:18px}
+    .burger{flex:none}
+    .dock{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;position:fixed;z-index:15;inset:auto 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffaf0;border-radius:24px 24px 0 0;box-shadow:0 -6px 30px #7a540f33;transition:transform .3s,visibility .3s}
+    .dock .btn{padding:8px 10px;font-size:18px}
+    .dock.off{transform:translateY(110%);visibility:hidden}
+  }
+</style>
