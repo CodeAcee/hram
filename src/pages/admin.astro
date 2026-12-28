@@ -6,7 +6,7 @@ const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
 <Base title="Кабінет храму" description="Кабінет храму">
   {!live && <p class="demo">Макет: усі записки й імена вигадані, позначки не зберігаються</p>}
   <form id="login" class="login" hidden>
-    <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
+    <svg class="cross" viewBox="0 0 34 54" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
     <h1>Кабінет храму</h1>
     <label for="email">Електронна пошта</label>
     <input class="f" id="email" type="email" autocomplete="username" required />
@@ -16,28 +16,23 @@ const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
     <button class="btn" id="enter">Увійти</button>
   </form>
   <main class="admin" id="cabinet" hidden>
-    <div class="line">
+    <header>
       <h1 id="head">Записки</h1>
-      <button type="button" class="quiet" id="out" hidden>Вийти</button>
+      <p id="left"></p>
+      <nav aria-label="Кабінет">
+        <button type="button" class="link" id="now">До сьогоднішніх</button>
+        <button type="button" class="link" id="all">Усі записки й пошук</button>
+        <button type="button" class="link" id="print">Друкувати за день</button>
+        <button type="button" class="link" id="out" hidden>Вийти</button>
+      </nav>
+    </header>
+    <p id="msg" role="status"></p>
+    <div class="flip" id="flip">
+      <button type="button" class="link" id="prev"></button>
+      <label>Інша дата <input class="f" type="date" id="day" /></label>
+      <button type="button" class="link" id="next"></button>
     </div>
-    <dl class="stats">
-      <div><dt>Записок</dt><dd id="total">0</dd></div>
-      <div><dt>Виконано</dt><dd id="count">0</dd></div>
-      <div><dt>Нових</dt><dd id="fresh">0</dd></div>
-      <div><dt>Очікують оплати</dt><dd id="wait">0</dd></div>
-    </dl>
-    <progress id="bar" aria-label="Виконано за день"></progress>
-    <div class="bar">
-      <div class="days">
-        <button type="button" class="step" id="prev" aria-label="Попередній день"><svg viewBox="0 0 24 24" class="ar" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-        <label><span class="sr">Дата</span><input class="f" type="date" id="day" /></label>
-        <button type="button" class="step" id="next" aria-label="Наступний день"><svg viewBox="0 0 24 24" class="ar" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
-      </div>
-      <button type="button" class="btn alt" id="now">Сьогодні</button>
-      <button type="button" class="btn alt" id="all">Усі записки</button>
-      <button type="button" class="btn" id="print">Друк за день</button>
-    </div>
-    <div class="bar find">
+    <div class="find" id="find">
       <label>Пошук за ім’ям<input class="f" type="search" id="search" autocomplete="off" /></label>
       <label>Треба
         <select class="f" id="treba">
@@ -46,111 +41,113 @@ const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
         </select>
       </label>
     </div>
-    <p id="msg" role="status"></p>
-    <p id="left"></p>
-    <table id="list"></table>
+    <!-- Розгорнутий пом'яник: живі й спочилі завжди на різних сторінках -->
+    <div class="book" id="list">
+      {[["alive", "За живих"], ["dead", "За спочилих"]].map(([id, title]) => (
+        <section class:list={["page", id]}>
+          <svg class="cross" viewBox="0 0 34 54" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
+          <h2>{title}</h2>
+          <div id={id}></div>
+        </section>
+      ))}
+    </div>
   </main>
 </Base>
 <script>
   import "../scripts/admin";
 </script>
 <style is:global>
+  body{background:var(--wall)}
   .demo{background:var(--pale);font-size:16px;text-align:center;padding:8px 18px}
-  .login{max-width:440px;margin:clamp(20px,9vh,90px) auto 40px;width:calc(100% - 36px);padding:56px clamp(22px,6vw,46px) 40px;background:#fff;box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59}
-  .login svg{display:block;width:30px;height:48px;margin:0 auto 10px;color:var(--red)}
+  .cross{display:block;width:27px;height:43px;margin:0 auto 8px;fill:none;stroke:var(--mark,var(--red));stroke-width:3}
+  .login,.page{background:#fff;box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59}
+  .login{max-width:440px;margin:clamp(20px,9vh,90px) auto 40px;width:calc(100% - 36px);padding:40px clamp(22px,6vw,46px)}
   .login h1{text-align:center;font-size:38px;margin-bottom:14px}
   .login label{display:block;font-weight:700;margin-top:18px}
   .login .btn{width:100%;margin-top:22px}
   .login .btn:disabled{opacity:.6;cursor:progress}
   .bad{color:#8f1020;font-weight:700}
   #loginErr{min-height:1.6em;margin-top:12px}
-  .admin{max-width:1140px;margin:auto;padding:24px max(4vw,16px) 60px}
-  .admin h1{font-size:clamp(30px,5vw,46px)}
-  .line{display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .quiet{min-height:48px;padding:0 20px;border:0;border-radius:4px;background:var(--pale);color:var(--red);font-weight:700;cursor:pointer}
-  .stats{display:flex;flex-wrap:wrap;gap:4px 30px;margin:10px 0 0}
-  .stats div{display:flex;flex-direction:row-reverse;align-items:baseline;gap:8px}
-  .stats dt{color:var(--soft)}
-  .stats dd{margin:0;font:400 28px/1.2 var(--title);color:var(--red)}
-  progress{appearance:none;display:block;width:100%;height:6px;margin-top:14px;border:0;overflow:hidden;background:#efe0bb}
-  progress::-webkit-progress-bar{background:#efe0bb}
-  progress::-webkit-progress-value{background:var(--red);transition:width .4s}
-  progress::-moz-progress-bar{background:var(--red)}
-  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}
-  .bar .f{margin:0}
-  .bar .btn{padding:8px 22px}
-  .bar button:disabled{opacity:.45;cursor:default}
-  #print{margin-left:auto}
-  .days{display:flex;gap:8px}
-  .step{width:56px;height:56px;flex:none;border:0;border-radius:4px;background:var(--pale);color:var(--red);cursor:pointer}
-  .ar{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
-  .find label{font-weight:700;flex:1 1 200px}
-  .find .f{font-weight:400;margin-top:6px}
+
+  .admin{max-width:1240px;margin:auto;padding:clamp(18px,3vw,40px) max(3vw,10px) 60px}
+  .admin header,.flip,.find{padding-inline:clamp(8px,1vw,14px)}
+  .admin h1{font-size:clamp(33px,5vw,54px)}
+  #left{margin-top:8px;font-size:19px}
+  .link{min-height:48px;padding:0;border:0;background:none;color:var(--deep);text-align:left;text-decoration:underline;text-decoration-color:#8a1f2866;text-underline-offset:5px;cursor:pointer;transition:text-decoration-color .2s}
+  .link:hover{text-decoration-color:currentColor}
+  .admin nav{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
+  #msg{padding:10px clamp(8px,1vw,14px)}
+  #msg:empty{display:none}
+
+  .flip{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 20px;margin:20px 0 8px}
+  #next{justify-self:end}
+  .flip label{display:flex;align-items:center;gap:12px}
+  .flip .f{width:auto;margin:0}
+  .find{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin:20px 0 22px}
   select{font:inherit;color:inherit}
-  #msg{margin-top:14px}
-  #msg:empty,#left:empty{display:none}
-  #left{margin-top:14px;font-size:20px;color:var(--soft)}
-  #list{width:100%;border-collapse:collapse}
-  #list[aria-busy]{opacity:.6;pointer-events:none}
-  #list th{text-align:left;font:400 26px/1.2 var(--title);color:var(--red);padding:22px 0 8px}
-  #list .side th{font-size:34px;color:var(--deep);padding-top:32px;border-bottom:2px solid var(--red)}
-  #list .group th>span{margin-right:16px}
-  .group .all{min-height:48px;padding:0 18px;border:0;border-radius:4px;background:var(--pale);color:var(--red);font:700 16px/1.2 "PT Serif",Georgia,serif;cursor:pointer;vertical-align:middle}
-  #list td{border-top:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:middle}
-  #list small{display:block;font-size:16px;color:var(--soft)}
-  #list .pending,#list .late{color:#8a4b00}
-  .names{font-size:24px;line-height:1.35;overflow-wrap:anywhere}
-  .sum{width:150px}
-  .state{width:210px}
-  .chip{display:inline-block;padding:5px 14px;border-radius:4px;font-size:16px;line-height:1.3}
-  .chip.new{background:var(--red);color:#fff}
-  .chip.taken{background:var(--pale);color:var(--deep)}
-  .chip.ok{background:#e3efdc;color:#28501b}
-  #list .acts{width:240px;padding-right:0;text-align:right;white-space:nowrap}
-  .acts .btn{padding:8px 18px;min-width:138px}
-  .more{display:inline-block;position:relative;vertical-align:middle;margin-left:8px;text-align:left}
-  .more summary{display:grid;place-items:center;min-height:52px;min-width:64px;border-radius:4px;color:var(--red);font-weight:700;cursor:pointer;list-style:none}
-  .more summary::-webkit-details-marker{display:none}
-  .more summary:hover,.more[open] summary{background:var(--pale)}
-  .more div{position:absolute;z-index:5;right:0;top:calc(100% + 6px);min-width:230px;padding:8px;background:#fff;border-radius:4px;box-shadow:0 14px 40px #5d0f1833,0 0 0 1px var(--line)}
-  .more div button{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:4px;background:none;text-align:left;cursor:pointer}
-  .more div button:hover{background:var(--pale)}
-  .more .danger{color:#8f1020}
-  .is-done .names{color:var(--soft)}
+
+  .book{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .book[aria-busy]{opacity:.7;pointer-events:none}
+  .page{--mark:var(--red);padding:32px clamp(18px,3.200vw,48px) 44px;min-height:56vh}
+  .page.dead{--mark:var(--ink)}
+  .page h2,.page h3{color:var(--mark)}
+  .page h2{text-align:center;font-size:36px}
+  .empty{margin-top:22px;text-align:center;color:var(--soft)}
+  /* згин посередині розвороту */
+  @media(min-width:901px){.page.alive{background:linear-gradient(to left,#e6dcc3,#fff 22px)}.page.dead{background:linear-gradient(to right,#efe7d3,#fff 22px)}}
+  .group{margin-top:26px}
+  .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 20px;border-bottom:1px solid var(--mark)}
+  .top h3{font-size:25px;padding:6px 0}
+  .note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 18px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0 4px}
+  .names{font-size:25px;line-height:1.35;overflow-wrap:anywhere;transition:color .3s}
+  .names small{display:inline-block;margin-right:12px;font-size:16px;color:var(--soft)}
+  .names .late,.pending{color:#8a4b00}
+  .names .late{display:block;margin:0}
+  .done .names{color:var(--soft)}
+  .tick{-webkit-tap-highlight-color:transparent;position:relative;grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:10px;min-height:48px;padding:0;border:0;background:none;font-size:17px;cursor:pointer}
+  .tick::before{content:"";flex:none;width:32px;height:32px;border:1.5px solid var(--edge);border-radius:3px}
+  @media(hover:hover){.tick:hover::before{border-color:var(--mark);background:var(--pale)}}
+  .tick[aria-pressed=true]::after{content:"";position:absolute;left:4px;top:calc(50% - 12px);width:24px;height:24px;background:var(--mark);forced-color-adjust:none;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M3 13c3 2 4 4 6 8C12 13 16 7 22 2'/%3E%3C/svg%3E") center/contain no-repeat}
+  /* щойно поставлена галочка пишеться зліва направо */
+  .fresh .tick[aria-pressed=true]::after{animation:tick .35s ease-out}
+  @keyframes tick{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  .note details{grid-column:1;font-size:16px}
+  .note summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:44px;color:var(--soft);cursor:pointer;list-style:none}
+  .note summary::-webkit-details-marker{display:none}
+  .note summary b{color:var(--mark)}
+  .note summary u{color:var(--deep);text-decoration-color:var(--line);text-underline-offset:4px}
+  .note summary:hover u{text-decoration-color:currentColor}
+  .menu{display:flex;flex-wrap:wrap;gap:0 24px;padding-bottom:8px}
   @media screen and (max-width:900px){
-    #list,#list tbody,#list tr,#list th{display:block}
-    #list tr[data-id]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
-    #list tr.is-done{background:#f7f3e8}
-    #list td,#list .acts{display:block;width:auto;border:0;padding:0;text-align:left}
-    #list .names{grid-column:1/-1;font-size:28px}
-    #list .state{justify-self:end}
-    #list .acts{grid-column:1/-1;display:flex;margin-top:10px}
-    .acts .btn{flex:1;min-height:60px;font-size:20px}
-    .more{margin-left:auto}
-    .more summary{min-height:60px}
+    .book{grid-template-columns:minmax(0,1fr);gap:18px}
+    .page{min-height:0;padding-top:24px}
   }
   @media screen and (max-width:640px){
-    .admin{padding-top:16px}
-    .bar{gap:8px;margin-top:12px}
-    .days{width:100%}
-    .days label{flex:1}
-    .bar .btn{flex:1 1 28%;padding:6px 8px;font-size:16px;line-height:1.2;min-height:50px}
-    #print{margin:0}
-    .find label{flex-basis:130px}
+    .flip{grid-template-columns:1fr 1fr}
+    .flip label{grid-row:1;grid-column:1/-1}
+    .flip .f{flex:1}
+    .admin nav{gap:0 22px}
+    .names{grid-column:1/-1;font-size:27px}
+    .note details{grid-row:2}
+    .tick{grid-row:2;align-self:start}
   }
   /* ponytail: на А4 вміщується близько 25 записок, далі буде другий аркуш; якщо замало, зменшити шрифт або друкувати у дві колонки */
   @media print{
     @page{size:A4;margin:12mm}
-    body,.admin *{background:#fff!important;color:#000!important}
+    body{background:#fff!important}
+    .admin *{background:none!important;color:#000!important;box-shadow:none!important}
     .admin{padding:0;max-width:none}
-    .demo,.stats,progress,.bar,#left,#msg,.quiet,.group .all,#list .sum,#list .state,#list .acts{display:none!important}
+    .demo,.admin nav,#left,#msg,.flip,.find,.cross,.empty,.top button,.tick,.note details,.page:not(:has(.note)){display:none!important}
+    .admin header{padding:0}
     .admin h1{font-size:20pt}
-    #list th{font-size:15pt;padding:6pt 0 2pt;break-after:avoid}
-    #list .side th{font-size:20pt;padding-top:12pt;border-color:#000}
-    #list td{padding:3pt 0;border-color:#999}
-    #list tr{break-inside:avoid}
+    .book,.page{display:block;padding:0;min-height:0}
+    .page h2{font-size:20pt;text-align:left;margin-top:12pt;border-bottom:1.5pt solid #000;break-after:avoid}
+    .group{margin-top:6pt}
+    .top{border-color:#999;break-after:avoid}
+    .top h3{font-size:14pt;padding:0 0 2pt}
+    .note{display:block;padding:3pt 0;border-color:#999;break-inside:avoid}
     .names{font-size:17pt;line-height:1.25}
-    #list .names small{display:inline;font-size:11pt;margin-left:8pt}
-    #list.one tbody:not(.has-only),#list.one tr:not(.only):not(.group){display:none}
+    .names small{font-size:11pt}
+    .one .page:not(:has(.only)),.one .group:not(:has(.only)),.one .note:not(.only){display:none!important}
   }
 </style>

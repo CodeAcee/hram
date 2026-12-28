@@ -7,7 +7,7 @@ const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.get
 const date = $("day");
 const search = $("search");
 const treba = $<HTMLSelectElement>("treba");
-const list = $<HTMLTableElement>("list");
+const list = $("list");
 const btn = (id: string) => $<HTMLButtonElement>(id);
 
 const { PUBLIC_SUPABASE_URL: url, PUBLIC_SUPABASE_KEY: key } = import.meta.env;
@@ -19,7 +19,9 @@ let notes: Note[] = db ? [] : examples;
 let from = "";
 let busy = false;
 
-const pay = { none: "Без пожертви", pending: "Очікує оплати", paid: "Оплачена" };
+const pay = { none: "без пожертви", pending: "очікує оплати", paid: "оплачена" };
+const plural = new Intl.PluralRules("uk");
+const word = (n: number) => ({ one: "записка", few: "записки" } as Record<string, string>)[plural.select(n)] ?? "записок";
 const human = (day: string, year = true) =>
   new Date(`${day}T00:00`).toLocaleDateString("uk", { day: "numeric", month: "long", ...(year && { year: "numeric" }) });
 
@@ -59,7 +61,10 @@ async function save(query: (() => PromiseLike<{ error: unknown; data?: unknown[]
   say("");
   apply();
   render();
-  if (focus) list.querySelector<HTMLElement>(`[data-id="${focus}"] button`)?.focus();
+  const note = focus && list.querySelector(`[data-id="${focus}"]`);
+  if (!note) return;
+  note.classList.add("fresh");
+  note.querySelector<HTMLElement>(".tick, summary")?.focus();
 }
 
 const mark = (some: Note[], day: string, focus?: string) =>
@@ -106,96 +111,83 @@ function row(n: Note, day: string) {
   const done = isDone(n, day);
   const finished = day ? done : n.done.length >= (soro ? SOROK : 1);
 
-  const names = el("td", "names", who);
+  const names = el("p", "names", `${who}\u2002`);
   if (soro) names.append(el("small", "", day ? `день ${dayNumber(n, day)} із ${SOROK}` : `виконано ${n.done.length} із ${SOROK}`));
   if (!day) names.append(el("small", "", `${soro ? "з " : ""}${human(n.service_date)}`));
   else if (!soro && n.service_date < day) names.append(el("small", "late", `не прочитана з ${human(n.service_date, false)}`));
 
-  const [state, color] = finished ? ["Виконана", "ok"] : n.accepted ? ["Прийнята до виконання", "taken"] : ["Нова", "new"];
-  const acts = el("td", "acts");
+  const note = el("div", `note${done && day ? " done" : ""}`, names);
+  note.dataset.id = n.id;
   // наперед не відмічаємо: цей день ще не настав
   if (day && day <= today()) {
-    acts.append(done
-      ? button("Скасувати", "btn alt", `Скасувати виконання: ${who}`, () => unmark(n, day))
-      : button("Виконано", "btn", `Виконано: ${who}`, () => mark([n], day, n.id)));
+    const tick = button("Виконано", "tick", `Виконано: ${who}`, () => (done ? unmark(n, day) : mark([n], day, n.id)));
+    tick.setAttribute("aria-pressed", String(done));
+    note.append(tick);
   }
-  const tr = el("tr", done && day ? "is-done" : "");
-  const more = el("details", "more", el("summary", "", "Ще"));
-  const menu = el("div", "");
-  if (!n.accepted && !finished) menu.append(button("Прийняти", "", `Прийняти до виконання: ${who}`, () => change(n, { accepted: true })));
+
+  const menu = el("div", "menu");
+  if (!n.accepted && !finished) menu.append(button("Прийняти до виконання", "link", `Прийняти до виконання: ${who}`, () => change(n, { accepted: true })));
   if (n.amount) {
     const paid = n.payment_status === "paid";
-    menu.append(button(paid ? "Скасувати оплату" : "Оплату отримано", "", `${paid ? "Скасувати оплату" : "Оплату отримано"}: ${who}`,
-      () => change(n, { payment_status: paid ? "pending" : "paid" })));
+    const text = paid ? "Скасувати оплату" : "Оплату отримано";
+    menu.append(button(text, "link", `${text}: ${who}`, () => change(n, { payment_status: paid ? "pending" : "paid" })));
   }
   menu.append(
-    button("Друкувати", "", `Друкувати записку: ${who}`, () => {
-      tr.classList.add("only");
-      tr.parentElement!.classList.add("has-only");
+    button("Друкувати", "link", `Друкувати записку: ${who}`, () => {
+      note.classList.add("only");
       list.classList.add("one");
       window.print();
     }),
-    button("Видалити", "danger", `Видалити записку: ${who}`, () => {
+    button("Видалити", "link", `Видалити записку: ${who}`, () => {
       if (confirm(`Видалити записку «${who}» назавжди?`)) remove(n);
     }),
   );
-  more.append(menu);
-  acts.append(more);
-
-  tr.dataset.id = n.id;
-  tr.append(
-    names,
-    el("td", "sum", n.amount ? `${n.amount} грн` : "", el("small", n.payment_status, pay[n.payment_status])),
-    el("td", "state", el("span", `chip ${color}`, state)),
-    acts,
-  );
-  return tr;
+  const state = finished ? "Виконана" : n.accepted ? "Прийнята" : el("b", "", "Нова");
+  const sum = `${n.amount ? `${n.amount} грн, ` : ""}${pay[n.payment_status]}`;
+  note.append(el("details", "", el("summary", "", el("span", "", state), el("span", n.payment_status, sum), el("u", "", "ще")), menu));
+  return note;
 }
 
 function render() {
   const day = date.value;
   const now = today();
-  const q = search.value.trim().toLocaleLowerCase("uk");
+  const q = day ? "" : search.value.trim().toLocaleLowerCase("uk");
   const all = notes.filter((n) => !day || isDue(n, day, now));
-  const shown = all.filter((n) =>
+  const shown = day ? all : all.filter((n) =>
     (!treba.value || n.treba === treba.value) &&
-    (!q || n.names.some((x) => x.toLocaleLowerCase("uk").includes(q))));
+    (!q || n.names.some((x) => x.toLocaleLowerCase("uk").includes(q)))).sort((a, b) => b.service_date.localeCompare(a.service_date));
 
-  $("head").textContent = !day ? "Усі записки" : day === now ? `Сьогодні, ${human(day, false)}` : `Записки на ${human(day)}`;
+  $("head").textContent = !day ? "Усі записки" : day === now ? `Сьогодні, ${human(day, false)}` : human(day);
   const count = all.filter((n) => isDone(n, day)).length;
-  $("total").textContent = String(all.length);
-  $("count").textContent = day ? String(count) : String(all.filter((n) => n.done.length).length);
-  $("fresh").textContent = String(all.filter((n) => !n.accepted && !n.done.length).length);
-  $("wait").textContent = String(all.filter((n) => n.payment_status === "pending").length);
-  const bar = $<HTMLProgressElement>("bar");
-  bar.hidden = !day || !all.length;
-  bar.max = all.length || 1;
-  bar.value = count;
-  $("left").textContent = shown.length ? (day ? "" : `Показано записки, подані з ${human(from || addDays(now, -HISTORY))}.`)
-    : all.length ? "За цим пошуком нічого не знайдено." : "На цей день записок немає.";
-  btn("print").disabled = !day || !all.length;
-  btn("now").disabled = day === now;
-  btn("prev").disabled = btn("next").disabled = !day;
+  const fresh = all.filter((n) => !n.accepted && !n.done.length).length;
+  const wait = all.filter((n) => n.payment_status === "pending").length;
+  $("left").textContent = !day ? (shown.length ? `${shown.length} ${word(shown.length)} з ${human(from || addDays(now, -HISTORY))}` : "Нічого не знайдено.")
+    : !all.length ? "На цей день записок немає."
+    : `${all.length} ${word(all.length)}, ${count === all.length ? "усе виконано" : `виконано ${count}`}.${fresh ? ` Нових: ${fresh}.` : ""}${wait ? ` Очікують оплати: ${wait}.` : ""}`;
+  $("flip").hidden = !day;
+  $("all").hidden = !day;
+  $("find").hidden = !!day;
+  $("print").hidden = !day || !all.length;
+  $("now").hidden = day === now;
+  if (day) {
+    $("prev").textContent = `‹ ${human(addDays(day, -1), false)}`;
+    $("next").textContent = `${human(addDays(day, 1), false)} ›`;
+  }
 
-  // живі й спочилі завжди в різних блоках
-  list.replaceChildren(...[false, true].flatMap((dead) => {
+  // живі й спочилі завжди на різних сторінках
+  for (const dead of [false, true]) {
     const groups = treby.flatMap((t) => {
       const group = shown.filter((n) => n.treba === t.id && isDead(n) === dead);
       if (!group.length) return [];
-      const th = el("th", "", el("span", "", t.title));
-      th.colSpan = 4;
-      th.scope = "rowgroup";
+      const top = el("div", "top", el("h3", "", t.title));
       const left = group.filter((n) => !isDone(n, day));
       if (day && day <= now && left.length > 1) {
-        th.append(button(`Виконано всі ${left.length}`, "all", `Виконано всі: ${t.title}`, () => mark(left, day)));
+        top.append(button(`Виконано всі ${left.length}`, "link", `Виконано всі: ${t.title}`, () => mark(left, day)));
       }
-      return [el("tbody", "", el("tr", "group", th), ...group.map((n) => row(n, day)))];
+      return [el("div", "group", top, ...group.map((n) => row(n, day)))];
     });
-    if (!groups.length) return [];
-    const th = el("th", "", dead ? "За спочилих" : "За живих");
-    th.colSpan = 4;
-    return [el("tbody", "side", el("tr", "", th)), ...groups];
-  }));
+    $(dead ? "dead" : "alive").replaceChildren(...(groups.length ? groups : [el("p", "empty", "Записок немає")]));
+  }
 }
 
 const go = (day: string) => {
@@ -209,17 +201,12 @@ $("prev").addEventListener("click", () => go(addDays(date.value, -1)));
 $("next").addEventListener("click", () => go(addDays(date.value, 1)));
 $("now").addEventListener("click", () => go(today()));
 $("all").addEventListener("click", () => go(""));
-// аркуш на день друкуємо повністю, без пошуку й фільтра
-$("print").addEventListener("click", () => {
-  search.value = treba.value = "";
-  render();
-  window.print();
-});
+$("print").addEventListener("click", () => window.print());
 addEventListener("afterprint", () => {
   list.classList.remove("one");
   render();
 });
-// відкрите меню «Ще» закривається, коли натиснули деінде
+// відкрите меню «ще» закривається, коли натиснули деінде
 document.addEventListener("click", (e) => {
   list.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; });
 });
@@ -252,7 +239,7 @@ if (window.top !== window.self) {
     if (!staff) {
       user = "";
       notes = [];
-      list.replaceChildren();
+      render();
     } else if (user !== session!.user.id) {
       user = session!.user.id;
       load();

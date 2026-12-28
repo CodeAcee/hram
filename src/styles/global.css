@@ -25,7 +25,7 @@ button,input,textarea{font:inherit;color:inherit}
 .sums button{min-height:52px;padding:0;border:1px solid var(--edge);border-right:0;background:#fff;cursor:pointer;transition:background .2s}
 .sums button:first-child{border-radius:4px 0 0 4px}
 .sums .f{margin:0;border-radius:0 4px 4px 0}
-.sums button:hover{background:var(--pale)}
+@media(hover:hover){.sums button:hover{background:var(--pale)}}
 .sums [aria-pressed=true],.sums [aria-pressed=true]:hover{background:var(--red);color:#fff}
 .sums :focus-visible{position:relative;z-index:1}
 @media(max-width:480px){.sums{grid-template-columns:repeat(4,minmax(0,1fr))}.sums button:first-child{border-radius:4px 0 0}.sums button:nth-child(4){border-right:1px solid var(--edge);border-radius:0 4px 0 0}.sums .f{grid-column:1/-1;border-top:0;border-radius:0 0 4px 4px}}
