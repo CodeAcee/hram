@@ -5,36 +5,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <section class="band" id="zapyska">
   <div class="in">
-    <h2>Подати записку</h2>
-    <p class="lead">Це займе кілька хвилин. Реєстрація не потрібна.</p>
-    <form id="note" class="write" novalidate>
-      <fieldset class="treba">
-        <legend>Оберіть требу</legend>
-        {treby.map((t, i) => (
-          <label>
-            <input type="radio" name="treba" value={t.id} checked={i === 0} data-title={t.title} data-more={t.more} data-date={t.date} data-kind={t.kind} data-dead={t.dead} />
-            <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d={t.icon} /></svg>
-            <span><b>{t.title}</b><span class="about">{t.about}</span></span>
-          </label>
-        ))}
-      </fieldset>
+    <form id="note" novalidate>
       <div class="paper" id="paper">
-        <div class="head">
-          <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
-          <h3 id="title">{treby[0].title}</h3>
-          <p id="more">{treby[0].more}</p>
-        </div>
-        <div class="tray" id="tray" data-lit="0" aria-hidden="true">
-          <p>Впишіть ім’я, і тут засвітиться свічка</p>
-          <div id="candles"></div>
-        </div>
+        <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
         <div id="fields">
+          <label class="sr" for="treba">Яка записка</label>
+          <div class="which">
+            <select id="treba" name="treba" aria-describedby="about">
+              {treby.map((t) => <option value={t.id} data-about={t.about} data-date={t.date} data-kind={t.kind} data-dead={t.dead}>{t.title}</option>)}
+            </select>
+          </div>
+          <p class="about" id="about">{treby[0].about}</p>
           <fieldset id="kindBox" hidden>
             <legend>За кого сорокоуст?</legend>
-            <div class="pick">
-              <label><input type="radio" name="kind" value="z" />За здоров’я</label>
-              <label><input type="radio" name="kind" value="u" />За упокій</label>
-            </div>
+            <label><input type="radio" name="kind" value="z" />За здоров’я</label>
+            <label><input type="radio" name="kind" value="u" />За упокій</label>
           </fieldset>
           <label class="t" for="names">Імена</label>
           <p class="hint" id="namesHint">Кожне ім’я з нового рядка, у родовому відмінку (за кого?): Івана, Марії.</p>
@@ -44,14 +29,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
             <label class="t" for="date">Бажана дата</label>
             <input class="f" type="date" id="date" />
           </div>
-          <label class="t" for="sum">Добровільна пожертва, грн</label>
-          <div class="pick" data-sums="sum">
-            {sums.map((s) => <button type="button" value={s} aria-pressed="false">{s} грн</button>)}
+          <label class="t" for="sum">Пожертва, грн <span>(за бажанням)</span></label>
+          <div class="sums" data-sums="sum">
+            {sums.map((s) => <button type="button" value={s} aria-pressed="false" aria-label={`${s} грн`}>{s}</button>)}
+            <input class="f" id="sum" inputmode="numeric" placeholder="інша сума" autocomplete="off" />
           </div>
-          <input class="f" id="sum" inputmode="numeric" placeholder="Інша сума" autocomplete="off" />
-          <p class="hint">Можна подати записку й без пожертви.</p>
           <label class="ok"><input type="checkbox" id="agree" /><span>Погоджуюся, щоб храм використав ці імена для молитовного поминання.</span></label>
-          <p class="hint"><a href={`${base}privacy/`}>Як ми бережемо ваші дані</a></p>
           <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input id="website" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <p class="err" id="err" role="alert"></p>
           <button class="btn" id="submit">Надіслати записку</button>
@@ -64,70 +47,61 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
         </div>
       </div>
     </form>
+    <!-- Поради загальні; остаточний текст має погодити настоятель -->
+    <div class="help">
+      <h2>Як писати імена</h2>
+      <p>Запитайте себе: «За кого молимося?» Івана, Марії, Софії.</p>
+      <p>Перед ім’ям можна додати слово: немовляти Софії, недужого Петра. Прізвища й по батькові не потрібні.</p>
+      <p>Пишіть ім’я, з яким людину хрестили. Якщо ви його не знаєте або людина нехрещена, запитайте священника.</p>
+      <p>Пожертва добровільна, записку можна подати й без неї.</p>
+      <p>Імена бачить лише храм. <a href={`${base}privacy/`}>Як ми бережемо ваші дані</a></p>
+    </div>
   </div>
 </section>
 <script>
   import "../scripts/note";
 </script>
 <style>
-  .lead{margin-top:10px;font-size:20px}
-  .write{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);margin-top:30px;align-items:start}
-  fieldset{border:0;margin:0;padding:0}
-  legend{padding:0;font-weight:700;margin-bottom:12px}
-  .treba{display:grid;gap:10px}
-  .treba label{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:26px;background:#fff;box-shadow:inset 0 0 0 1.5px #ecd9ae;position:relative;cursor:pointer;transition:background .25s,box-shadow .25s,transform .2s}
-  .treba label:hover{background:#fff8e6;transform:translateX(3px)}
-  .treba label:has(:checked){background:var(--pale);box-shadow:inset 0 0 0 2.5px var(--red)}
-  .treba label:has(:checked) .ico{background:var(--red);color:var(--glow)}
-  .treba label:has(:focus-visible){outline:3px solid #b27a12;outline-offset:3px}
-  .treba b{display:block;font:400 25px/1.12 var(--title);color:var(--red)}
-  .about{display:block;font-size:16px;line-height:1.35;color:var(--soft);margin-top:3px}
-  .treba input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-  .paper{background:#fff;border-radius:clamp(90px,16vw,190px) clamp(90px,16vw,190px) 36px 36px;box-shadow:0 0 0 1.5px var(--line),0 0 0 9px #fff,0 0 0 10.5px var(--line),0 24px 60px #7a540f2e;padding:clamp(34px,4vw,48px) clamp(20px,4vw,48px) clamp(24px,4vw,44px);margin:11px;scroll-margin-top:96px}
-  .head{text-align:center;color:var(--red);max-width:23em;margin:auto}
-  .head svg{width:30px;height:48px}
-  .head p{color:var(--soft);font-size:17px;line-height:1.4;margin-top:8px}
-  h3{font-size:clamp(30px,4.600vw,42px)}
-  .tray{position:relative;height:104px;margin:6px auto 22px;max-width:360px;border-bottom:7px solid #c4983f;border-radius:0 0 14px 14px}
-  .tray p{position:absolute;inset:auto 0 16px;text-align:center;font-size:16px;color:var(--soft);transition:opacity .3s}
-  .tray:not([data-lit="0"]) p{opacity:0}
-  #candles{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.500vw,14px);height:100%}
-  #candles :global(i){position:relative;width:9px;height:52px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#dcae55,#fff0c4 45%,#d9a94c);transform-origin:bottom;animation:grow .5s cubic-bezier(.22,1,.36,1) backwards}
-  #candles :global(i:nth-child(3n+2)){height:62px}
-  #candles :global(i:nth-child(4n+3)){height:44px}
-  #candles :global(i::before){content:"";position:absolute;left:50%;top:-21px;width:11px;height:20px;margin-left:-5.500px;border-radius:50% 50% 50% 50%/68% 68% 32% 32%;background:radial-gradient(circle at 50% 75%,#fff 12%,#ffd45e 45%,#f08a24 100%);box-shadow:0 0 16px 5px #ffcf6a99;transform-origin:50% 100%;animation:light .5s .4s backwards,flicker 1.300s .9s 4 ease-in-out}
-  @keyframes grow{from{transform:scaleY(0)}}
-  @keyframes light{from{transform:scale(0);opacity:0}}
-  @keyframes flicker{30%{transform:scale(.92,1.120) rotate(-3deg)}65%{transform:scale(1.050,.94) rotate(3deg)}}
-  .t{display:block;font-weight:700;margin-top:22px}
-  .paper .t:first-of-type{margin-top:0}
-  #kindBox{margin-bottom:22px}
-  textarea{display:block;width:100%;border:0;border-top:1px solid var(--line);margin-top:10px;padding:0 6px;font-size:24px;line-height:48px;min-height:240px;resize:vertical;border-radius:0;background:repeating-linear-gradient(transparent 0 47px,var(--line) 47px 48px) local}
-  textarea:focus-visible{border-radius:6px}
-  .ok{display:flex;align-items:center;gap:14px;margin:22px 0;padding:14px 16px;border-radius:20px;background:#fff8e6;font-size:17px;line-height:1.4;cursor:pointer}
-  .ok input{flex:none;width:28px;height:28px;accent-color:var(--red);margin:0}
-  .paper .btn{width:100%}
-  .err{background:#fdecea;color:#8f1020;font-weight:700;padding:12px 16px;border-radius:16px;margin-bottom:12px;animation:nudge .35s}
-  .err:empty{display:none}
-  @keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-  [aria-invalid]{outline:3px solid #a3121f;outline-offset:3px}
+  .band{background:var(--wall)}
+  .in{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:clamp(32px,7vw,110px);align-items:start}
+  .paper{--mark:var(--red);background:#fff;color:var(--ink);padding:clamp(26px,3vw,40px) clamp(20px,4.500vw,60px) clamp(26px,4vw,48px);box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59;scroll-margin-top:16px}
+  .paper.dead{--mark:var(--ink)}
+  .paper>svg{display:block;width:27px;height:43px;margin:0 auto 8px;color:var(--mark);transition:color .4s}
+  .which{position:relative}
+  .which::after{content:"";position:absolute;right:16px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid var(--mark);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  select{appearance:none;width:100%;min-height:62px;padding:4px 40px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--mark);font:400 clamp(27px,3.200vw,38px)/1.2 var(--title);text-align:center;text-align-last:center;cursor:pointer;transition:color .4s}
+  .about{margin-top:10px;text-align:center;color:var(--soft);font-size:17px}
+  fieldset{border:0;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}
+  legend{padding:0;font-weight:700}
+  fieldset label{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+  fieldset input{width:22px;height:22px;margin:0;accent-color:var(--red)}
+  .t{display:block;font-weight:700;margin-top:26px}
+  .t span{font-weight:400;color:var(--soft)}
+  textarea{display:block;width:100%;margin-top:8px;border:0;border-top:1px solid var(--rule);border-radius:0;padding:0 4px;font-size:24px;line-height:46px;min-height:276px;resize:vertical;background:repeating-linear-gradient(transparent 0 45px,var(--rule) 45px 46px) local}
+  textarea:focus-visible{outline:2px solid var(--edge);outline-offset:6px}
+  #count:empty{display:none}
+  #count{margin-top:8px}
+  .ok{display:flex;gap:14px;margin:28px 0 24px;font-size:17px;line-height:1.45;cursor:pointer}
+  .ok input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}
   .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .hint a{color:var(--red);display:inline-flex;align-items:center;min-height:44px}
-  .paper .btn:disabled{opacity:.7;cursor:progress}
-  .done{text-align:center;outline:0;animation:soft .6s}
-  .done>p:first-child{font:400 32px/1.1 var(--title);color:var(--red)}
-  .done ul{list-style:none;padding:0;font-size:25px;margin:14px 0;overflow-wrap:anywhere}
-  .done .btn{margin-top:20px}
-  @keyframes soft{from{opacity:0;transform:scale(.97)}}
-  @media(max-width:860px){
-    .write{grid-template-columns:minmax(0,1fr)}
-    .treba{grid-template-columns:repeat(2,minmax(0,1fr))}
-    legend{margin-bottom:10px}
-  }
-  @media(max-width:640px){
-    .treba label{flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:24px}
-    .treba b{font-size:22px;hyphens:manual}
-    .about{display:none}
-    .paper{margin:11px 0}
-  }
+  .btn{width:100%}
+  .btn:disabled{opacity:.7;cursor:progress}
+  .err{color:#a3121f;font-weight:700;margin-bottom:16px}
+  .err:empty{display:none}
+  [aria-invalid]{outline:2px solid #a3121f;outline-offset:4px}
+  .done{text-align:center}
+  .done>p:first-child{font:400 34px/1.1 var(--title);color:var(--mark)}
+  .done ul{list-style:none;margin:22px 0;padding:0;font-size:24px;line-height:46px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+  /* імена проступають на бланку одне за одним */
+  .done :global(li){border-bottom:1px solid var(--rule);animation:write .7s backwards}
+  .done :global(li:nth-child(2)){animation-delay:.18s}
+  .done :global(li:nth-child(3)){animation-delay:.36s}
+  .done :global(li:nth-child(n+4)){animation-delay:.54s}
+  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  .done .btn{margin-top:24px}
+  .help{position:sticky;top:0;padding-top:clamp(0px,3vw,40px)}
+  .help p{margin-top:16px;max-width:27em}
+  .help a{color:var(--deep)}
+  @media(max-width:900px){.help{position:static}.in{grid-template-columns:minmax(0,1fr)}form{max-width:640px}}
+  @media(max-width:640px){.band{padding-inline:10px}.help{padding-inline:8px}}
 </style>

@@ -1,29 +1,32 @@
-/* Одна світла палітра: штукатурка, золото іконостаса, цегла храму */
-:root{color-scheme:light;--bg:#fffdf8;--ink:#2c1a16;--soft:#6a524a;--red:#7d1c26;--deep:#5d0f18;--pale:#fbefd2;--line:#d9bd83;--edge:#a98a4e;--glow:#ffe2a0;--title:Forum,"PT Serif",Georgia,serif}
+/* Кольори взято з самого храму: жовті стіни, золото іконостаса, червона цегла */
+:root{color-scheme:light;--bg:#fff;--ink:#2a1d18;--soft:#66544b;--red:#8a1f28;--deep:#661219;--brick:#932a30;--wall:#efe1b3;--pale:#f8f0d8;--line:#cdb888;--rule:#d8c79f;--edge:#8f7a4d;--title:Forum,"PT Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:92px}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "PT Serif",Georgia,serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.08;margin:0;color:var(--red);text-wrap:balance}
-h2{font-size:clamp(32px,5vw,46px)}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.12;margin:0;color:var(--red);text-wrap:balance}
+h2{font-size:clamp(30px,3.200vw,42px)}
 p{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 [tabindex="-1"]:focus{outline:0}
-:focus-visible{outline:3px solid #b27a12;outline-offset:3px}
-.band{padding:clamp(40px,6vw,84px) max(5vw,18px)}
-.in{max-width:1140px;margin:auto}
+:focus-visible{outline:3px solid #a86f0c;outline-offset:3px}
+.band{padding:clamp(44px,6.500vw,100px) max(5vw,18px)}
+.in{max-width:1280px;margin:auto}
 .hint{font-size:16px;color:var(--soft)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 30px;border:0;border-radius:28px;transition:background .2s,transform .15s,box-shadow .2s;background:var(--red);color:#fff;font-size:19px;text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--deep);box-shadow:0 8px 20px #5d0f1833}
-.btn:active{transform:scale(.97)}
-.btn.alt{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 28px;border:0;border-radius:4px;background:var(--red);color:#fff;font-size:19px;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--deep)}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .btn.alt:hover{background:var(--pale)}
-.arch{display:block;width:100%;height:auto;object-fit:cover;border-radius:999px 999px 36px 36px;border:5px solid #fff;outline:2px solid #b98a2e}
-.f{display:block;width:100%;min-height:56px;border:1.5px solid var(--edge);border-radius:18px;background:#fff;padding:8px 14px;margin-top:8px}
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pick button,.pick label{min-height:50px;padding:8px 20px;border:1.5px solid var(--edge);border-radius:25px;transition:background .2s,transform .15s;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
-.pick button:active{transform:scale(.95)}
-.pick [aria-pressed=true],.pick label:has(:checked){background:var(--pale);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
-.pick input{accent-color:var(--red);width:20px;height:20px}
-.ico{flex:none;width:52px;height:52px;padding:12px;border-radius:50%;background:var(--pale);color:var(--red);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:background .25s,color .25s}
+.f{display:block;width:100%;min-height:52px;border:1px solid var(--edge);border-radius:4px;background:#fff;padding:8px 14px;margin-top:8px}
+/* суми одним рядком: чотири клітинки й поле */
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.200fr);margin-top:8px}
+.sums button{min-height:52px;padding:0;border:1px solid var(--edge);border-right:0;background:#fff;cursor:pointer;transition:background .2s}
+.sums button:first-child{border-radius:4px 0 0 4px}
+.sums .f{margin:0;border-radius:0 4px 4px 0}
+.sums button:hover{background:var(--pale)}
+.sums [aria-pressed=true],.sums [aria-pressed=true]:hover{background:var(--red);color:#fff}
+.sums :focus-visible{position:relative;z-index:1}
+@media(max-width:480px){.sums{grid-template-columns:repeat(4,minmax(0,1fr))}.sums button:first-child{border-radius:4px 0 0}.sums button:nth-child(4){border-right:1px solid var(--edge);border-radius:0 4px 0 0}.sums .f{grid-column:1/-1;border-top:0;border-radius:0 0 4px 4px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

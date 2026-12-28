@@ -8,7 +8,8 @@ const date = $("date");
 const agree = $("agree");
 const err = $("err");
 
-const treba = () => form.querySelector<HTMLInputElement>("[name=treba]:checked")!;
+const select = $<HTMLSelectElement>("treba");
+const treba = () => select.selectedOptions[0];
 const kind = () => form.querySelector<HTMLInputElement>("[name=kind]:checked")?.value;
 const parse = () => names.value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
 
@@ -17,24 +18,15 @@ const word = (n: number) => ({ one: "ім’я", few: "імені" } as Record<s
 
 function refresh() {
   const t = treba().dataset;
-  $("title").textContent = t.title!;
-  $("more").textContent = t.more!;
+  $("about").textContent = t.about!;
   $("kindBox").hidden = !("kind" in t);
   $("dateBox").hidden = !("date" in t);
   const dead = "dead" in t || ("kind" in t && kind() === "u");
+  // бланк за упокій чорний, за здоров’я червоний, як друковані записки в храмі
+  $("paper").classList.toggle("dead", dead);
   $("namesHint").textContent = `Кожне ім’я з нового рядка, у родовому відмінку (за кого?): ${dead ? "Петра, Ганни" : "Івана, Марії"}.`;
   const n = parse().length;
   $("count").textContent = n ? `У записці ${n} ${word(n)}` : "";
-  light(n);
-}
-
-/** Одна свічка на кожне ім'я; наявні не чіпаємо, щоб горіли далі */
-const candles = $("candles");
-function light(n: number) {
-  const want = Math.min(n, 12);
-  while (candles.childElementCount > want) candles.lastElementChild!.remove();
-  while (candles.childElementCount < want) candles.append(document.createElement("i"));
-  $("tray").dataset.lit = String(want);
 }
 
 /** Кнопки з сумами + поле «інша сума» */
@@ -72,7 +64,7 @@ const body = () => ({
   amount: Number($("sum").value), agree: agree.checked, website: $("website").value,
 });
 const fieldOf: Record<Field, () => HTMLElement> = {
-  treba, names: () => names, date: () => date, sum: () => $("sum"), agree: () => agree,
+  treba: () => select, names: () => names, date: () => date, sum: () => $("sum"), agree: () => agree,
   kind: () => form.querySelector<HTMLElement>("[name=kind]")!,
 };
 function fail(r: Extract<Result, { error: string }>) {
@@ -95,12 +87,9 @@ async function send(): Promise<string | Extract<Result, { error: string }>> {
   return "Не вдалося надіслати. Перевірте інтернет і натисніть ще раз: імена збережено на екрані.";
 }
 
-form.addEventListener("change", (e) => {
+form.addEventListener("change", () => {
   refresh();
   clearErr();
-  if ((e.target as HTMLInputElement).name !== "treba") return;
-  show(false);
-  if (innerWidth < 761) $("paper").scrollIntoView();
 });
 names.addEventListener("input", () => { refresh(); clearErr(); });
 
@@ -136,23 +125,18 @@ form.addEventListener("submit", async (e) => {
 $("again").addEventListener("click", () => {
   const chosen = treba().value;
   form.reset();
-  form.querySelector<HTMLInputElement>(`[name=treba][value=${chosen}]`)!.checked = true;
+  select.value = chosen;
   marks.forEach((m) => m());
   refresh();
   show(false);
   names.focus();
 });
 
-// «Подати» з підказок і днів поминання: одразу відкриває потрібну записку
+// Рядок зі списку треб або день поминання одразу відкриває потрібну записку
 document.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]");
   if (!b) return;
-  const pick = (name: string, value?: string) => {
-    const r = value && form.querySelector<HTMLInputElement>(`[name=${name}][value=${value}]`);
-    if (r) r.checked = true;
-  };
-  pick("treba", b.dataset.pick);
-  pick("kind", b.dataset.for);
+  select.value = b.dataset.pick!;
   if (b.dataset.day) date.value = b.dataset.day;
   show(false);
   refresh();

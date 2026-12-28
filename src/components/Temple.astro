@@ -1,30 +1,19 @@
 ---
 import { Image } from "astro:assets";
-import photo from "../assets/hram.jpg";
+import photo from "../assets/ikonostas.jpg";
 ---
-<section class="band" id="hram">
-  <div class="in">
-    <div class="pic"><Image src={photo} alt="Червоно-білий храм із дзвіницею серед ялин" quality={85} /></div>
-    <div>
-      <h2>Храм на честь Чесного Хреста</h2>
-      <p>Воздвиження означає «підняття». За переказом, у IV столітті цариця Єлена знайшла в Єрусалимі Хрест, на якому розіп’яли Христа. Його підняли високо, щоб побачили всі люди.</p>
-      <p>На згадку про цю подію і названо наш храм. Його впізнають за червоними стінами, білими арками дзвіниці та золотою маківкою.</p>
-      <p>Заходьте помолитися, поставити свічку або просто побути в тиші.</p>
-      <a class="btn alt" href="#kontakty">Як нас знайти</a>
-    </div>
+<section id="hram">
+  <Image src={photo} alt="Іконостас храму: білі яруси із золотим різьбленням, панікадило, аналой із квітами" quality={88} />
+  <div>
+    <h2>Храм на честь Хреста Господнього</h2>
+    <p>Воздвиження означає «підняття». За переказом, у IV столітті цариця Єлена знайшла в Єрусалимі Хрест, на якому розіп’яли Христа. Його підняли високо, щоб побачили всі люди.</p>
+    <p>На згадку про це названо й наш храм. Знадвору він червоний, із білими карнизами й дзвіницею. Усередині білий іконостас із золотим різьбленням.</p>
   </div>
 </section>
 <style>
-  .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:center}
-  p{margin-top:16px;font-size:19px}
-  .btn{margin-top:26px}
-  .pic{overflow:hidden;aspect-ratio:9/10;border-radius:999px 999px 40px 40px}
-  .pic :global(img){display:block;width:100%;height:100%;object-fit:cover;object-position:55% 40%}
-  @media(max-width:760px){.in{grid-template-columns:minmax(0,1fr)}}
-  @supports(animation-timeline:view()){
-    .pic{animation:unveil linear both;animation-timeline:view();animation-range:entry 10% cover 42%}
-    .pic :global(img){animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
-    @keyframes unveil{from{clip-path:inset(28% 16% 0 round 999px 999px 40px 40px)}to{clip-path:inset(0 round 999px 999px 40px 40px)}}
-    @keyframes settle{from{transform:scale(1.16)}}
-  }
+  section{display:grid;grid-template-columns:minmax(0,50vw) minmax(0,1fr);align-items:center;max-width:1600px}
+  section :global(img){display:block;width:100%;height:auto;max-height:920px;object-fit:cover;object-position:50% 60%}
+  div{padding:clamp(28px,5vw,76px) max(5vw,18px) clamp(28px,5vw,76px) clamp(24px,5vw,84px);max-width:640px}
+  p{margin-top:18px}
+  @media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}div{padding:28px max(5vw,18px) 52px}section :global(img){aspect-ratio:1}}
 </style>

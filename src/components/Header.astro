@@ -1,75 +1,74 @@
 ---
-const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const links = [
-  ["#yak", "Як подати"], ["#zapyska", "Записка"], ["#dni", "Дні поминання"],
-  ["#hram", "Про храм"], ["#kontakty", "Контакти"],
-];
+import { Image } from "astro:assets";
+import photo from "../assets/hram.jpg";
+import { treby } from "../data/treby";
+const links = [["#zapyska", "Записка"], ["#dni", "Поминання"], ["#hram", "Храм"], ["#pozhertva", "Пожертва"], ["#kontakty", "Контакти"]];
 ---
 <a class="skip" href="#zapyska">Перейти до записки</a>
-<div class="top">
-  <div class="row">
-    <a class="brand" href={base}>
-      <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
-      <span>Хресто&shy;воздвиженський храм</span>
-    </a>
-    <button class="burger" type="button" popovertarget="menu">Меню</button>
-    <nav id="menu" popover aria-label="Головне меню">
-      {links.map(([href, text]) => <a href={href}>{text}</a>)}
-      <a class="give" href="#pozhertva">Пожертва</a>
-      <button class="close" type="button" popovertarget="menu" popovertargetaction="hide">Закрити</button>
-    </nav>
+<header>
+  <nav aria-label="Розділи сторінки">
+    {links.map(([href, text]) => <a href={href}>{text}</a>)}
+  </nav>
+  <div class="photo">
+    <Image src={photo} alt="Червоно-білий храм із дзвіницею на тлі неба" loading="eager" fetchpriority="high" quality={88} />
+    <canvas id="rays" aria-hidden="true"></canvas>
   </div>
-</div>
-<div class="dock off" id="dock">
-  <a class="btn" href="#zapyska">Подати записку</a>
-  <a class="btn alt" href="#pozhertva">Пожертва</a>
-</div>
+  <div class="txt">
+    <h1>Свято-Хресто&shy;воздвиженський храм у&nbsp;Дніпрі</h1>
+    <p>Напишіть імена рідних, і їх прочитають у храмі на службі. Реєстрація не потрібна.</p>
+    <h2>Яку записку подати?</h2>
+    <ul>
+      {treby.map((t) => (
+        <li>
+          <button type="button" data-pick={t.id}>
+            <b>{t.title}</b><span>{t.about}</span><i>написати</i>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
 <script>
-  const menu = document.querySelector<HTMLElement>("#menu")!;
-  menu.addEventListener("click", (e) => {
-    if ((e.target as Element).closest("a") && menu.matches(":popover-open")) menu.hidePopover();
-  });
-  // нижня панель не дублює кнопки, які вже на екрані, і не заважає писати
-  const dock = document.querySelector<HTMLElement>("#dock")!;
-  const seen = new Set<Element>();
-  const io = new IntersectionObserver((list) => {
-    list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-    dock.classList.toggle("off", seen.size > 0);
-  });
-  document.querySelectorAll(".hero, #zapyska, #pozhertva").forEach((x) => io.observe(x));
+  import { rays } from "../scripts/rays";
+  rays(document.querySelector<HTMLCanvasElement>("#rays")!);
 </script>
 <style>
-  .skip{position:absolute;left:12px;top:-80px;z-index:40;background:#fff;color:var(--red);padding:12px 18px;border-radius:14px}
+  .skip{position:absolute;left:12px;top:-80px;z-index:9;background:#fff;color:var(--red);padding:12px 18px}
   .skip:focus{top:12px}
-  .top{position:sticky;top:0;z-index:20;background:#fffaf0;border-bottom:1px solid #ecd9ae}
-  .row{max-width:1180px;margin:auto;padding:8px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px}
-  .brand{display:flex;align-items:center;gap:12px;min-height:48px;color:var(--red);font:400 23px/1.1 var(--title);text-decoration:none}
-  .brand svg{width:20px;height:32px;flex:none}
-  nav{display:flex;flex-wrap:wrap;gap:4px;border:0;padding:0;margin:0;background:none;color:inherit;position:static;width:auto;height:auto;overflow:visible}
-  nav a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:24px;color:var(--ink);text-decoration:none;font-size:17px;transition:background .2s,color .2s}
-  nav a:hover{background:var(--pale);color:var(--red)}
-  nav .give{background:var(--pale);color:var(--red);font-weight:700}
-  nav .give:hover{background:var(--glow)}
-  .burger,.close{display:none;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--pale);color:var(--red);font-weight:700;cursor:pointer}
-  .dock{display:none}
+  header{--pad:max(5vw,calc(50vw - 640px));display:grid;grid-template:"nav photo" auto "txt photo" 1fr/minmax(0,1fr) 43vw;min-height:min(calc(100svh - 34px),980px)}
+  nav{grid-area:nav;display:flex;flex-wrap:wrap;gap:0 26px;padding:14px 24px 0 var(--pad)}
+  nav a{display:flex;align-items:center;min-height:48px;color:var(--ink);font-size:17px;text-decoration:underline transparent;text-underline-offset:6px;transition:text-decoration-color .2s}
+  nav a:hover{text-decoration-color:var(--red)}
+  .photo{grid-area:photo;position:relative;overflow:hidden;background:#9db4cf}
+  .photo :global(img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 30%;animation:settle 2.4s cubic-bezier(.2,.7,.2,1) backwards}
+  canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.62}
+  @keyframes settle{from{transform:scale(1.07)}}
+  .txt{grid-area:txt;align-self:center;padding:28px clamp(24px,4.500vw,72px) 44px var(--pad)}
+  h1{font-size:clamp(34px,3.300vw,50px);line-height:1.12;text-wrap:initial}
+  p{margin-top:14px;max-width:31em}
+  h2{font-size:27px;color:var(--ink);margin-top:clamp(24px,4vh,44px)}
+  ul{list-style:none;margin:8px 0 0;padding:0;border-bottom:1px solid var(--line)}
+  li{border-top:1px solid var(--line)}
+  button{display:grid;grid-template-columns:minmax(0,12.500em) minmax(0,1fr) auto;gap:2px 18px;align-items:baseline;width:100%;min-height:58px;padding:11px 0;border:0;background:none;text-align:left;cursor:pointer}
+  b{font:400 25px/1.15 var(--title);color:var(--red)}
+  button span{font-size:16px;line-height:1.35;color:var(--soft)}
+  i{font-style:normal;font-size:17px;color:var(--red);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;transition:text-decoration-color .2s}
+  button:hover i{text-decoration-color:var(--red)}
+  button:hover b{color:var(--deep)}
+  @media(min-width:901px) and (max-width:1240px){button{grid-template-columns:minmax(0,1fr) auto}button span{grid-area:2/1/3/3}}
   @media(max-width:900px){
-    @supports selector(:popover-open){
-      .burger{display:block}
-      nav{display:none}
-      nav:popover-open{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;position:fixed;inset:0 0 auto;width:100%;max-height:100dvh;overflow:auto;padding:22px 20px 26px;background:#fffaf0;border-radius:0 0 32px 32px;box-shadow:0 20px 60px #5d0f1840;animation:drop .35s cubic-bezier(.2,.8,.2,1)}
-      nav::backdrop{background:#2c1a1680}
-      nav a{min-height:58px;font:400 26px/1.1 var(--title);padding:0 20px}
-      nav .give{font-weight:400}
-      .close{display:block;min-height:54px;background:var(--red);color:#fff;margin-top:6px}
-    }
+    header{--pad:max(5vw,18px);grid-template:"nav" auto "photo" auto "txt" auto/minmax(0,1fr);min-height:0}
+    nav{gap:0 18px;padding:0 var(--pad)}
+    .photo{aspect-ratio:5/4;max-height:58svh;width:100%}
+    .photo :global(img){object-position:50% 24%}
+    .txt{padding:26px var(--pad) 44px}
+    h1{font-size:clamp(32px,7vw,48px)}
   }
-  @keyframes drop{from{transform:translateY(-40px);opacity:0}}
   @media(max-width:640px){
-    .row{flex-wrap:nowrap}
-    .brand{font-size:18px}
-    .burger{flex:none}
-    .dock{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;position:fixed;z-index:15;inset:auto 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffaf0;border-radius:24px 24px 0 0;box-shadow:0 -6px 30px #7a540f33;transition:transform .3s,visibility .3s}
-    .dock .btn{padding:8px 10px;font-size:18px}
-    .dock.off{transform:translateY(110%);visibility:hidden}
+    nav{justify-content:space-between;gap:0 10px}
+    nav a{font-size:16px}
+    nav a:last-child{display:none}
+    button{grid-template-columns:minmax(0,1fr) auto;padding:14px 0}
+    button span{grid-area:2/1/3/3}
   }
 </style>
