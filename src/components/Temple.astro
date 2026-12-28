@@ -11,9 +11,9 @@ import photo from "../assets/ikonostas.jpg";
   </div>
 </section>
 <style>
-  section{display:grid;grid-template-columns:minmax(0,50vw) minmax(0,1fr);align-items:center;max-width:1600px}
-  section :global(img){display:block;width:100%;height:auto;max-height:920px;object-fit:cover;object-position:50% 60%}
+  section{display:grid;grid-template-columns:minmax(0,50vw) minmax(0,1fr);align-items:center;max-width:1600px;margin-bottom:clamp(44px,6.500vw,100px)}
+  section :global(img){display:block;width:100%;height:auto;max-height:920px;object-fit:cover;object-position:50% 60%;border-radius:0 32px 32px 0}
   div{padding:clamp(28px,5vw,76px) max(5vw,18px) clamp(28px,5vw,76px) clamp(24px,5vw,84px);max-width:640px}
   p{margin-top:18px}
-  @media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}div{padding:28px max(5vw,18px) 52px}section :global(img){aspect-ratio:1}}
+  @media(max-width:900px){section{grid-template-columns:minmax(0,1fr);margin-bottom:0}div{padding:28px max(5vw,18px) 52px}section :global(img){aspect-ratio:1;width:calc(100% - 20px);margin-inline:10px;border-radius:var(--sheet)}}
 </style>

@@ -41,8 +41,8 @@ const days = [["ninth", "Дев’ятий день"], ["fortieth", "Сорок�
   output:empty{display:none}
   .past{color:var(--soft)}
   button{min-height:44px;padding:0;border:0;background:none;color:var(--red);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;cursor:pointer;transition:text-decoration-color .2s}
-  button:hover{text-decoration-color:var(--red)}
-  .in :global(img){display:block;width:100%;height:auto}
+  @media(hover:hover){button:hover{text-decoration-color:var(--red)}}
+  .in :global(img){display:block;width:100%;height:auto;border-radius:var(--sheet);outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px}
   @media(max-width:1100px){.day{grid-template-columns:minmax(0,1fr) auto}output{grid-area:2/1}.day button,.past{grid-area:2/2}}
   @media(max-width:900px){.in{grid-template-columns:minmax(0,1fr)}.in :global(img){max-width:440px}}
   @media(max-width:480px){.day{grid-template-columns:minmax(0,1fr)}.day button,.past{grid-area:auto;justify-self:start}}

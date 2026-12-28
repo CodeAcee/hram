@@ -9,12 +9,17 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <div class="paper" id="paper">
         <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
         <div id="fields">
-          <label class="sr" for="treba">Яка записка</label>
-          <div class="which">
-            <select id="treba" name="treba" aria-describedby="about">
-              {treby.map((t) => <option value={t.id} data-about={t.about} data-date={t.date} data-kind={t.kind} data-dead={t.dead}>{t.title}</option>)}
-            </select>
-          </div>
+          <details class="which" id="which">
+            <summary aria-describedby="about"><span class="sr">Яка записка: </span><span id="treba">{treby[0].title}</span></summary>
+            <div class="list" role="radiogroup" aria-label="Яка записка">
+              {treby.map((t, i) => (
+                <label>
+                  <input type="radio" name="treba" value={t.id} checked={!i} data-title={t.title} data-about={t.about} data-date={t.date} data-kind={t.kind} data-dead={t.dead} />
+                  <span><b>{t.title}</b><small>{t.about}</small></span>
+                </label>
+              ))}
+            </div>
+          </details>
           <p class="about" id="about">{treby[0].about}</p>
           <fieldset id="kindBox" hidden>
             <legend>За кого сорокоуст?</legend>
@@ -64,12 +69,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <style>
   .band{background:var(--wall)}
   .in{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:clamp(32px,7vw,110px);align-items:start}
-  .paper{--mark:var(--red);background:#fff;color:var(--ink);padding:clamp(26px,3vw,40px) clamp(20px,4.500vw,60px) clamp(26px,4vw,48px);box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59;scroll-margin-top:16px}
+  .paper{--mark:var(--red);border-radius:var(--sheet);background:#fff;color:var(--ink);padding:clamp(26px,3vw,40px) clamp(20px,4.500vw,60px) clamp(26px,4vw,48px);box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59;scroll-margin-top:16px}
   .paper.dead{--mark:var(--ink)}
   .paper>svg{display:block;width:27px;height:43px;margin:0 auto 8px;color:var(--mark);transition:color .4s}
   .which{position:relative}
-  .which::after{content:"";position:absolute;right:16px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid var(--mark);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-  select{appearance:none;width:100%;min-height:62px;padding:4px 40px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--mark);font:400 clamp(27px,3.200vw,38px)/1.2 var(--title);text-align:center;text-align-last:center;cursor:pointer;transition:color .4s}
+  summary{display:grid;place-items:center;position:relative;min-height:62px;padding:4px 40px;border-bottom:1px solid var(--line);color:var(--mark);font:400 clamp(27px,3.200vw,38px)/1.2 var(--title);text-align:center;list-style:none;cursor:pointer;transition:color .4s}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";position:absolute;right:16px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+  [open] summary::after{margin-top:-3px;transform:rotate(225deg)}
+  .list{position:absolute;z-index:5;inset:calc(100% + 8px) 0 auto;padding:8px;border:1px solid var(--rule);border-radius:var(--sheet);background:#fff;box-shadow:0 2px 4px #5b431a1f,0 18px 40px -10px #5b431a73;animation:open .18s ease-out}
+  @keyframes open{from{opacity:0;transform:translateY(-6px)}}
+  .list label{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 14px;border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .list input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red)}
+  .list b{display:block;font:400 23px/1.2 var(--title);color:var(--red)}
+  .list small{display:block;font-size:16px;line-height:1.35;color:var(--soft)}
+  .list label:has(:checked){background:var(--pale)}
+  @media(hover:hover){.list label:hover{background:var(--pale)}}
   .about{margin-top:10px;text-align:center;color:var(--soft);font-size:17px}
   fieldset{border:0;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}
   legend{padding:0;font-weight:700}
@@ -78,7 +93,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   .t{display:block;font-weight:700;margin-top:26px}
   .t span{font-weight:400;color:var(--soft)}
   textarea{display:block;width:100%;margin-top:8px;border:0;border-top:1px solid var(--rule);border-radius:0;padding:0 4px;font-size:24px;line-height:46px;min-height:276px;resize:vertical;background:repeating-linear-gradient(transparent 0 45px,var(--rule) 45px 46px) local}
-  textarea:focus-visible{outline:2px solid var(--edge);outline-offset:6px}
+  textarea:focus-visible{border-radius:4px;outline:2px solid var(--edge);outline-offset:6px}
   #count:empty{display:none}
   #count{margin-top:8px}
   .ok{display:flex;gap:14px;margin:28px 0 24px;font-size:17px;line-height:1.45;cursor:pointer}

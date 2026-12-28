@@ -6,7 +6,7 @@ import { examples } from "../data/examples";
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 const date = $("day");
 const search = $("search");
-const treba = $<HTMLSelectElement>("treba");
+const treba = () => document.querySelector<HTMLInputElement>("[name=treba]:checked")!.value;
 const list = $("list");
 const btn = (id: string) => $<HTMLButtonElement>(id);
 
@@ -154,7 +154,7 @@ function render() {
   const q = day ? "" : search.value.trim().toLocaleLowerCase("uk");
   const all = notes.filter((n) => !day || isDue(n, day, now));
   const shown = day ? all : all.filter((n) =>
-    (!treba.value || n.treba === treba.value) &&
+    (!treba() || n.treba === treba()) &&
     (!q || n.names.some((x) => x.toLocaleLowerCase("uk").includes(q)))).sort((a, b) => b.service_date.localeCompare(a.service_date));
 
   $("head").textContent = !day ? "Усі записки" : day === now ? `Сьогодні, ${human(day, false)}` : human(day);
@@ -196,7 +196,7 @@ const go = (day: string) => {
   else render();
 };
 date.addEventListener("change", () => go(date.value));
-[search, treba].forEach((f) => f.addEventListener("input", render));
+[search, $("treba")].forEach((f) => f.addEventListener("input", render));
 $("prev").addEventListener("click", () => go(addDays(date.value, -1)));
 $("next").addEventListener("click", () => go(addDays(date.value, 1)));
 $("now").addEventListener("click", () => go(today()));
