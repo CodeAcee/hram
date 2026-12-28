@@ -8,8 +8,6 @@ const date = $("date");
 const agree = $("agree");
 const err = $("err");
 
-const which = $<HTMLDetailsElement>("which");
-const opener = which.querySelector("summary")!;
 const treba = () => form.querySelector<HTMLInputElement>("[name=treba]:checked")!;
 const choose = (id: string) => { form.querySelector<HTMLInputElement>(`[name=treba][value="${id}"]`)!.checked = true; };
 const kind = () => form.querySelector<HTMLInputElement>("[name=kind]:checked")?.value;
@@ -21,7 +19,6 @@ const word = (n: number) => ({ one: "ім’я", few: "імені" } as Record<s
 function refresh() {
   const t = treba().dataset;
   $("treba").textContent = t.title!;
-  $("about").textContent = t.about!;
   $("kindBox").hidden = !("kind" in t);
   $("dateBox").hidden = !("date" in t);
   const dead = "dead" in t || ("kind" in t && kind() === "u");
@@ -67,7 +64,7 @@ const body = () => ({
   amount: Number($("sum").value), agree: agree.checked, website: $("website").value,
 });
 const fieldOf: Record<Field, () => HTMLElement> = {
-  treba: () => opener, names: () => names, date: () => date, sum: () => $("sum"), agree: () => agree,
+  treba: () => treba(), names: () => names, date: () => date, sum: () => $("sum"), agree: () => agree,
   kind: () => form.querySelector<HTMLElement>("[name=kind]")!,
 };
 function fail(r: Extract<Result, { error: string }>) {
@@ -135,19 +132,7 @@ $("again").addEventListener("click", () => {
   names.focus();
 });
 
-// Вибір мишею чи пальцем закриває список; стрілки на клавіатурі лише перебирають (detail = 0)
-which.addEventListener("click", (e) => {
-  if (e.detail && (e.target as Element).closest(".list label")) which.open = false;
-});
-which.addEventListener("keydown", (e) => {
-  if (!which.open || (e.key !== "Escape" && !(e.key === "Enter" && e.target !== opener))) return;
-  e.preventDefault();
-  which.open = false;
-  opener.focus();
-});
-document.addEventListener("click", (e) => { if (!which.contains(e.target as Node)) which.open = false; });
-
-// Рядок зі списку треб або день поминання одразу відкриває потрібну записку
+// День поминання одразу відкриває потрібну записку
 document.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]");
   if (!b) return;

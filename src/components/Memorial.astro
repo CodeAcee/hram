@@ -1,6 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import photo from "../assets/ikona.jpg";
 const days = [["ninth", "Дев’ятий день"], ["fortieth", "Сороковий день"], ["anniversary", "Найближчі роковини"]];
 ---
 <section class="band" id="dni">
@@ -8,6 +6,8 @@ const days = [["ninth", "Дев’ятий день"], ["fortieth", "Сорок�
     <div>
       <h2>Дев’ятий і сороковий день</h2>
       <p>Вкажіть дату смерті, і ми порахуємо дні поминання. День смерті вважають першим.</p>
+    </div>
+    <div>
       <label for="death">Дата смерті</label>
       <input class="f" type="date" id="death" aria-describedby="deathMsg" />
       <p id="deathMsg" class="msg" role="status"></p>
@@ -20,30 +20,31 @@ const days = [["ninth", "Дев’ятий день"], ["fortieth", "Сорок�
         </div>
       ))}
     </div>
-    <Image src={photo} alt="Ікона Божої Матері в різьбленому кіоті, перед нею свічник і квіти" quality={85} />
   </div>
 </section>
 <script>
   import "../scripts/memorial";
 </script>
 <style>
-  .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(32px,8vw,130px);align-items:start}
-  p{margin-top:14px;max-width:31em}
-  label{display:block;font-weight:700;margin-top:24px}
+  .band{background:var(--pale)}
+  .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.350fr);gap:28px clamp(28px,5vw,64px);align-items:start}
+  p{margin-top:14px;max-width:27em}
+  label{display:block;font-weight:700}
   .f{max-width:260px}
+  .msg:empty+.day{margin-top:12px}
   .msg{color:#a3121f}
   .msg:empty{display:none}
-  .day{display:none;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:2px 18px;align-items:baseline;border-top:1px solid var(--line);padding:12px 0}
-  .day.on{display:grid}
-  .day:first-of-type{margin-top:26px}
-  .day:last-child{border-bottom:1px solid var(--line)}
+  .day{display:none;grid-template-columns:minmax(0,1fr) auto;gap:0 18px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+  .day.on{display:grid;animation:show .5s backwards}
+  .day.on+.day.on{animation-delay:.12s}
+  .day.on+.day.on+.day.on{animation-delay:.24s}
+  @keyframes show{from{opacity:0;transform:translateY(10px)}}
   h3{font-size:25px}
-  output:empty{display:none}
+  output{grid-area:2/1}
   .past{color:var(--soft)}
-  button{min-height:44px;padding:0;border:0;background:none;color:var(--red);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;cursor:pointer;transition:text-decoration-color .2s}
+  button,.past{grid-area:1/2/3/3}
+  button{min-height:48px;padding:0;border:0;background:none;color:var(--red);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;cursor:pointer;transition:text-decoration-color .2s}
   @media(hover:hover){button:hover{text-decoration-color:var(--red)}}
-  .in :global(img){display:block;width:100%;height:auto;border-radius:var(--sheet);outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px}
-  @media(max-width:1100px){.day{grid-template-columns:minmax(0,1fr) auto}output{grid-area:2/1}.day button,.past{grid-area:2/2}}
-  @media(max-width:900px){.in{grid-template-columns:minmax(0,1fr)}.in :global(img){max-width:440px}}
-  @media(max-width:480px){.day{grid-template-columns:minmax(0,1fr)}.day button,.past{grid-area:auto;justify-self:start}}
+  @media(max-width:860px){.in{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:480px){.day{grid-template-columns:minmax(0,1fr)}button,.past{grid-area:auto;justify-self:start}}
 </style>

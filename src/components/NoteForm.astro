@@ -5,22 +5,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <section class="band" id="zapyska">
   <div class="in">
+    <h2>Подати записку</h2>
     <form id="note" novalidate>
+      <fieldset class="list">
+        <legend>Оберіть требу</legend>
+        {treby.map((t, i) => (
+          <label>
+            <input type="radio" name="treba" value={t.id} checked={!i} data-title={t.title} data-date={t.date} data-kind={t.kind} data-dead={t.dead} />
+            <span><b>{t.title}</b><small>{t.about}</small></span>
+          </label>
+        ))}
+      </fieldset>
       <div class="paper" id="paper">
         <svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M17 1v52M10 10h14M2 20h30M9 35l16 8" /></svg>
         <div id="fields">
-          <details class="which" id="which">
-            <summary aria-describedby="about"><span class="sr">Яка записка: </span><span id="treba">{treby[0].title}</span></summary>
-            <div class="list" role="radiogroup" aria-label="Яка записка">
-              {treby.map((t, i) => (
-                <label>
-                  <input type="radio" name="treba" value={t.id} checked={!i} data-title={t.title} data-about={t.about} data-date={t.date} data-kind={t.kind} data-dead={t.dead} />
-                  <span><b>{t.title}</b><small>{t.about}</small></span>
-                </label>
-              ))}
-            </div>
-          </details>
-          <p class="about" id="about">{treby[0].about}</p>
+          <h3 id="treba" aria-live="polite">{treby[0].title}</h3>
           <fieldset id="kindBox" hidden>
             <legend>За кого сорокоуст?</legend>
             <label><input type="radio" name="kind" value="z" />За здоров’я</label>
@@ -51,45 +50,42 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
           <button type="button" class="btn" id="again">Подати ще одну</button>
         </div>
       </div>
+      <!-- Поради загальні; остаточний текст має погодити настоятель -->
+      <div class="help">
+        <h3>Як писати імена</h3>
+        <p>Запитайте себе: «За кого молимося?» Івана, Марії, Софії.</p>
+        <p>Перед ім’ям можна додати слово: немовляти Софії, недужого Петра. Прізвища й по батькові не потрібні.</p>
+        <p>Пишіть ім’я, з яким людину хрестили. Якщо ви його не знаєте або людина нехрещена, запитайте священника.</p>
+        <p>Пожертва добровільна, записку можна подати й без неї.</p>
+        <p>Імена бачить лише храм. <a href={`${base}privacy/`}>Як ми бережемо ваші дані</a></p>
+      </div>
     </form>
-    <!-- Поради загальні; остаточний текст має погодити настоятель -->
-    <div class="help">
-      <h2>Як писати імена</h2>
-      <p>Запитайте себе: «За кого молимося?» Івана, Марії, Софії.</p>
-      <p>Перед ім’ям можна додати слово: немовляти Софії, недужого Петра. Прізвища й по батькові не потрібні.</p>
-      <p>Пишіть ім’я, з яким людину хрестили. Якщо ви його не знаєте або людина нехрещена, запитайте священника.</p>
-      <p>Пожертва добровільна, записку можна подати й без неї.</p>
-      <p>Імена бачить лише храм. <a href={`${base}privacy/`}>Як ми бережемо ваші дані</a></p>
-    </div>
   </div>
 </section>
 <script>
   import "../scripts/note";
 </script>
 <style>
-  .band{background:var(--wall)}
-  .in{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:clamp(32px,7vw,110px);align-items:start}
-  .paper{--mark:var(--red);border-radius:var(--sheet);background:#fff;color:var(--ink);padding:clamp(26px,3vw,40px) clamp(20px,4.500vw,60px) clamp(26px,4vw,48px);box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59;scroll-margin-top:16px}
+  form{display:grid;grid-template:"list paper" auto "help paper" 1fr/minmax(0,1fr) minmax(0,1.350fr);gap:clamp(24px,3vw,44px) clamp(28px,5vw,64px);align-items:start;margin-top:26px}
+  .list{grid-area:list}
+  .paper{grid-area:paper}
+  .help{grid-area:help}
+  .paper{--mark:var(--red);border-radius:var(--sheet);outline:1px solid var(--line);outline-offset:-9px;background:#fff;color:var(--ink);padding:clamp(26px,3vw,40px) clamp(20px,4.500vw,60px) clamp(26px,4vw,48px);box-shadow:0 1px 1px #5b431a33,0 10px 26px -8px #5b431a59;scroll-margin-top:16px}
   .paper.dead{--mark:var(--ink)}
   .paper>svg{display:block;width:27px;height:43px;margin:0 auto 8px;color:var(--mark);transition:color .4s}
-  .which{position:relative}
-  summary{display:grid;place-items:center;position:relative;min-height:62px;padding:4px 40px;border-bottom:1px solid var(--line);color:var(--mark);font:400 clamp(27px,3.200vw,38px)/1.2 var(--title);text-align:center;list-style:none;cursor:pointer;transition:color .4s}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"";position:absolute;right:16px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
-  [open] summary::after{margin-top:-3px;transform:rotate(225deg)}
-  .list{position:absolute;z-index:5;inset:calc(100% + 8px) 0 auto;padding:8px;border:1px solid var(--rule);border-radius:var(--sheet);background:#fff;box-shadow:0 2px 4px #5b431a1f,0 18px 40px -10px #5b431a73;animation:open .18s ease-out}
-  @keyframes open{from{opacity:0;transform:translateY(-6px)}}
-  .list label{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 14px;border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .list input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red)}
-  .list b{display:block;font:400 23px/1.2 var(--title);color:var(--red)}
-  .list small{display:block;font-size:16px;line-height:1.35;color:var(--soft)}
-  .list label:has(:checked){background:var(--pale)}
-  @media(hover:hover){.list label:hover{background:var(--pale)}}
-  .about{margin-top:10px;text-align:center;color:var(--soft);font-size:17px}
+  .paper h3{text-align:center;color:var(--mark);font-size:clamp(30px,3.400vw,42px);transition:color .4s}
   fieldset{border:0;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}
   legend{padding:0;font-weight:700}
   fieldset label{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
   fieldset input{width:22px;height:22px;margin:0;accent-color:var(--red)}
+  fieldset.list{display:block;margin:0}
+  .list legend{margin-bottom:10px}
+  .list input{flex:none}
+  .list label{display:flex;align-items:center;gap:16px;min-height:68px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent}
+  .list b{display:block;font:400 25px/1.2 var(--title);color:var(--red)}
+  .list small{display:block;font-size:16px;line-height:1.35;color:var(--soft)}
+  .list label:has(:checked){background:var(--pale);border-color:transparent;border-radius:var(--r)}
+  @media(hover:hover){.list label:not(:has(:checked)):hover{background:#fdf7e8}}
   .t{display:block;font-weight:700;margin-top:26px}
   .t span{font-weight:400;color:var(--soft)}
   textarea{display:block;width:100%;margin-top:8px;border:0;border-top:1px solid var(--rule);border-radius:0;padding:0 4px;font-size:24px;line-height:46px;min-height:276px;resize:vertical;background:repeating-linear-gradient(transparent 0 45px,var(--rule) 45px 46px) local}
@@ -114,9 +110,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   .done :global(li:nth-child(n+4)){animation-delay:.54s}
   @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
   .done .btn{margin-top:24px}
-  .help{position:sticky;top:0;padding-top:clamp(0px,3vw,40px)}
-  .help p{margin-top:16px;max-width:27em}
+  .help h3{font-size:28px}
+  .help p{margin-top:12px;max-width:29em}
   .help a{color:var(--deep)}
-  @media(max-width:900px){.help{position:static}.in{grid-template-columns:minmax(0,1fr)}form{max-width:640px}}
-  @media(max-width:640px){.band{padding-inline:10px}.help{padding-inline:8px}}
+  @media(max-width:860px){form{grid-template:"list" "paper" "help"/minmax(0,1fr)}}
 </style>

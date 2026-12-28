@@ -1,19 +1,27 @@
 ---
 import { Image } from "astro:assets";
-import photo from "../assets/ikonostas.jpg";
+import photo from "../assets/hram.jpg";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
-<section id="hram">
-  <Image src={photo} alt="Іконостас храму: білі яруси із золотим різьбленням, панікадило, аналой із квітами" quality={88} />
-  <div>
-    <h2>Храм на честь Хреста Господнього</h2>
-    <p>Воздвиження означає «підняття». За переказом, у IV столітті цариця Єлена знайшла в Єрусалимі Хрест, на якому розіп’яли Христа. Його підняли високо, щоб побачили всі люди.</p>
-    <p>На згадку про це названо й наш храм. Знадвору він червоний, із білими карнизами й дзвіницею. Усередині білий іконостас із золотим різьбленням.</p>
+<section class="band" id="hram">
+  <div class="in">
+    <div>
+      <h2>Храм на честь Хреста Господнього</h2>
+      <p>Воздвиження означає «підняття». За переказом, у IV столітті цариця Єлена знайшла в Єрусалимі Хрест, на якому розіп’яли Христа. Його підняли високо, щоб побачили всі люди.</p>
+      <p>На згадку про це названо й наш храм. Знадвору він червоний, із білими карнизами й дзвіницею. Усередині білий іконостас із золотим різьбленням.</p>
+      <h3 id="kontakty">Як нас знайти</h3>
+      <p>Місто Дніпро. Адресу, телефон і розклад богослужінь ще уточнюємо в храмі.</p>
+    </div>
+    <Image class="arch" src={photo} alt="Червоно-білий храм із дзвіницею на тлі неба" quality={85} />
   </div>
 </section>
+<footer>Свято-Хрестовоздвиженський храм, Дніпро <a href={`${base}privacy/`}>Конфіденційність</a></footer>
 <style>
-  section{display:grid;grid-template-columns:minmax(0,50vw) minmax(0,1fr);align-items:center;max-width:1600px;margin-bottom:clamp(44px,6.500vw,100px)}
-  section :global(img){display:block;width:100%;height:auto;max-height:920px;object-fit:cover;object-position:50% 60%;border-radius:0 32px 32px 0}
-  div{padding:clamp(28px,5vw,76px) max(5vw,18px) clamp(28px,5vw,76px) clamp(24px,5vw,84px);max-width:640px}
-  p{margin-top:18px}
-  @media(max-width:900px){section{grid-template-columns:minmax(0,1fr);margin-bottom:0}div{padding:28px max(5vw,18px) 52px}section :global(img){aspect-ratio:1;width:calc(100% - 20px);margin-inline:10px;border-radius:var(--sheet)}}
+  .in{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,.850fr);gap:clamp(30px,6vw,84px);align-items:center}
+  p{margin-top:16px;max-width:31em}
+  h3{font-size:30px;margin-top:38px}
+  .arch{object-position:62% 30%}
+  footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 24px;padding:14px 18px 26px;color:var(--soft);font-size:16px;text-align:center}
+  a{display:inline-flex;align-items:center;min-height:48px;color:var(--deep);text-underline-offset:5px}
+  @media(max-width:760px){.in{grid-template-columns:minmax(0,1fr)}.arch{max-width:340px;margin:auto}}
 </style>
