@@ -6,7 +6,7 @@ import { treby } from "../data/treby";
 const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
 const views = [["day", "Сьогодні"], ["new", "Нові"], ["pay", "Оплата"], ["all", "Усі"]];
 ---
-<Base title="Кабінет храму" description="Кабінет храму">
+<Base title="Кабінет храму" description="Кабінет храму" font="PT+Sans">
   <div id="login" class="login" hidden>
     <Image src={photo} alt="" loading="eager" />
     <form id="loginForm">
@@ -61,6 +61,7 @@ const views = [["day", "Сьогодні"], ["new", "Нові"], ["pay", "Опл
   import "../scripts/admin";
 </script>
 <style is:global>
+  html body{font-family:"PT Sans",Arial,sans-serif}
   :root{--side:#faf6eb;--hair:#ece3cd}
   .bad{color:#8f1020;font-weight:700}
   .login{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);min-height:100svh}
@@ -114,7 +115,7 @@ const views = [["day", "Сьогодні"], ["new", "Нові"], ["pay", "Опл
   .side{margin-top:32px;font-size:30px}
   .side.dead{color:var(--ink)}
   .top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:0 8px 0 18px;background:var(--side)}
-  .top h3{font:700 17px/1.3 "PT Serif",Georgia,serif;color:var(--ink)}
+  .top h3{font:700 17px/1.3 "PT Sans",Arial,sans-serif;color:var(--ink)}
   .top button,.quick{min-height:44px;padding:0 14px;border:0;border-radius:var(--r);background:var(--side);color:var(--red);font-size:16px;white-space:nowrap}
   .card{margin-top:14px;border:1px solid var(--hair);border-radius:16px;overflow:hidden}
   .rows{margin:0;padding:0;list-style:none}
