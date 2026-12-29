@@ -58,7 +58,11 @@ const views = [["day", "Сьогодні"], ["new", "Нові"], ["pay", "Опл
           <label for="postBody">Текст</label>
           <textarea class="f" id="postBody" rows="6" maxlength="5000"></textarea>
           <label for="postPhotos">Фото, до 10</label>
-          <input class="f" id="postPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="postHint" />
+          <div class="pick">
+            <input class="sr" id="postPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="picked postHint" />
+            <label class="btn alt" for="postPhotos">Обрати фото</label>
+            <span id="picked"></span>
+          </div>
           <p id="postHint" class="hint">Новину побачать усі відвідувачі сайту. Фото з дітьми публікуйте за згодою батьків.</p>
           <button class="btn" id="publish">Опублікувати</button>
         </form>
@@ -163,13 +167,19 @@ const views = [["day", "Сьогодні"], ["new", "Нові"], ["pay", "Опл
   #post label{font-weight:700;margin-top:16px}
   #post .hint{margin:8px 0 18px}
   #post .btn{justify-self:start}
-  #postPhotos{padding:11px 14px}
+  .pick{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px}
+  #post .pick .btn{min-height:52px;margin:0;font-weight:400}
+  .pick :focus-visible+.btn{outline:3px solid #a86f0c;outline-offset:3px}
   #posts{margin-top:36px}
   .post{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--hair)}
   .post img{flex:none;width:76px;height:60px;object-fit:cover;border-radius:10px}
   .post div{flex:1;overflow-wrap:anywhere}
   .post small{display:block;font-size:16px;color:var(--soft)}
+  .post.off img{opacity:.45}
+  .post.off b{color:var(--soft)}
+  .post span{flex:none;display:flex}
   .post button{flex:none;min-height:48px;padding:0 12px;border:0;border-radius:var(--r);background:none;color:#8f1020}
+  @media(max-width:600px){.post{flex-wrap:wrap;gap:4px 16px}.post span{width:100%;justify-content:flex-end}}
   .cab[data-view=life] .find{display:none}
   .empty{margin-top:60px;text-align:center;color:var(--soft);font-size:20px}
   @media(hover:hover){

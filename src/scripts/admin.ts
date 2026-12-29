@@ -311,7 +311,7 @@ let posts: Post[] = [];
 
 async function loadPosts() {
   if (db) {
-    const { data, error } = await db.from("posts").select("id,title,body,photos,created_at").order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await db.from("posts").select("id,title,body,photos,created_at,hidden").order("created_at", { ascending: false }).limit(50);
     if (error) return say("Не вдалося завантажити новини. Перевірте інтернет.", true);
     posts = data;
   }
@@ -333,7 +333,21 @@ async function loadPosts() {
       } else posts = posts.filter((x) => x !== p);
       loadPosts();
     }, `Видалити: ${p.title}`);
-    const row = el("article", "post", el("div", "", el("b", "", p.title), el("small", "", posted(p))), del);
+    const hide = button("", "", async () => {
+      const hidden = !p.hidden;
+      if (!await save(() => db!.from("posts").update({ hidden }).eq("id", p.id).select("id"), () => { p.hidden = hidden; })) return;
+      show();
+      say(hidden ? "Приховано, на сайті новини не видно" : "Новина знову на сайті");
+    });
+    const small = el("small");
+    const row = el("article", "post", el("div", "", el("b", "", p.title), small), el("span", "", hide, del));
+    const show = () => {
+      hide.textContent = p.hidden ? "Показати" : "Приховати";
+      hide.setAttribute("aria-label", `${hide.textContent}: ${p.title}`);
+      small.textContent = posted(p) + (p.hidden ? ", приховано" : "");
+      row.classList.toggle("off", p.hidden);
+    };
+    show();
     if (p.photos.length) row.prepend(Object.assign(new Image(), { src: photoUrl(p.photos[0]), alt: "" }));
     return row;
   }));
@@ -350,6 +364,12 @@ async function shrink(file: File) {
   bmp.close();
   return new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("photo"))), "image/jpeg", 0.82));
 }
+
+$("postPhotos").addEventListener("change", () => {
+  const n = $("postPhotos").files!.length;
+  $("picked").textContent = n ? `Обрано: ${n}` : "";
+});
+postForm.addEventListener("reset", () => { $("picked").textContent = ""; });
 
 postForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -373,7 +393,7 @@ postForm.addEventListener("submit", async (e) => {
       }
       const { error } = await db.from("posts").insert({ title, body, photos });
       if (error) throw error;
-    } else posts = [{ id: crypto.randomUUID(), title, body, photos, created_at: new Date().toISOString() }, ...posts];
+    } else posts = [{ id: crypto.randomUUID(), title, body, photos, created_at: new Date().toISOString(), hidden: false }, ...posts];
     postForm.reset();
     say("Опубліковано");
     await loadPosts();

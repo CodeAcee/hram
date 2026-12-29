@@ -160,6 +160,17 @@ await test("новини: читають усі, пише й видаляє ли
     denied(await c.storage.from("life").list());
   }
   assert.equal((await fetch(`${url}/storage/v1/object/public/life/${name}`)).status, 200);
+  // прихована новина зникає для всіх, крім працівника; решту полів змінити не можна
+  for (const c of [anon, guest]) denied(await c.from("posts").update({ hidden: true }).eq("id", id).select("id"));
+  assert.equal((await staff.from("posts").update({ hidden: true }).eq("id", id).select("id")).data.length, 1);
+  for (const c of [anon, guest]) {
+    assert.equal((await c.from("posts").select().eq("id", id)).data.length, 0);
+    denied(await c.from("posts").update({ hidden: false }).eq("id", id).select("id"));
+  }
+  assert.equal((await staff.from("posts").select().eq("id", id)).data.length, 1);
+  assert.ok((await staff.from("posts").update({ title: "Х" }).eq("id", id)).error);
+  assert.equal((await staff.from("posts").update({ hidden: false }).eq("id", id).select("id")).data.length, 1);
+  assert.equal((await anon.from("posts").select().eq("id", id)).data.length, 1);
   for (const bad of [{ title: " " }, { title: "а".repeat(121) }, { title: "x", body: "а".repeat(5001) }, { title: "x", photos: ["../notes.jpg"] }, { title: "x", photos: ["https://evil.example/1.jpg"] }, { title: "x", photos: Array.from({ length: 11 }, file) }, { title: "x", created_at: "2000-01-01" }]) {
     assert.ok((await staff.from("posts").insert(bad)).error, JSON.stringify(bad).slice(0, 60));
   }
