@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { treby } from "../data/treby";
 import { SOROK, addDays, dayNumber, isDead, isDone, isDue, today, type Note } from "../data/notes";
 import { examples } from "../data/examples";
+import { photoUrl, posted, type Post } from "../data/life";
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 const cabinet = $("cabinet");
@@ -16,7 +17,7 @@ const { PUBLIC_SUPABASE_URL: url, PUBLIC_SUPABASE_KEY: key } = import.meta.env;
 /** Без ключів кабінет показує вигадані приклади */
 const db = url && key ? createClient(url, key) : null;
 
-type View = "day" | "new" | "pay" | "all";
+type View = "day" | "new" | "pay" | "all" | "life";
 const HISTORY = 90;
 let notes: Note[] = db ? [] : examples;
 let from = "";
@@ -178,10 +179,10 @@ function render() {
   const fresh = notes.filter(isNew);
   const wait = notes.filter((n) => n.payment_status === "pending");
   const shown = { day: due, new: fresh, pay: wait, all: notes.filter((n) =>
-    (!treba() || n.treba === treba()) && (!q || n.names.some((x) => x.toLocaleLowerCase("uk").includes(q)))) }[view];
+    (!treba() || n.treba === treba()) && (!q || n.names.some((x) => x.toLocaleLowerCase("uk").includes(q)))), life: [] }[view];
 
   cabinet.dataset.view = view;
-  const badge = { day: notes.filter((n) => isDue(n, now, now) && !isDone(n, now)).length, new: fresh.length, pay: wait.length, all: 0 };
+  const badge = { day: notes.filter((n) => isDue(n, now, now) && !isDone(n, now)).length, new: fresh.length, pay: wait.length, all: 0, life: 0 };
   $("nav").querySelectorAll("button").forEach((b) => {
     const v = b.dataset.view as View;
     b.querySelector("span")!.textContent = badge[v] ? String(badge[v]) : "";
@@ -192,6 +193,13 @@ function render() {
   cal.hidden = view !== "day" && matchMedia("(max-width:900px)").matches;
   $("treba").hidden = view !== "all";
   $("print").hidden = view !== "day" || !due.length;
+  list.hidden = view === "life";
+  $("life").hidden = view !== "life";
+  if (view === "life") {
+    $("head").textContent = "Життя храму";
+    $("sub").textContent = "Новини, події й оголошення на сайті";
+    return;
+  }
 
   if (view === "day") {
     const near = { [now]: "Сьогодні", [addDays(now, 1)]: "Завтра", [addDays(now, -1)]: "Учора" }[day];
@@ -296,6 +304,88 @@ sheet.addEventListener("close", () => {
 });
 sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
 
+// ---------- життя храму ----------
+
+const postForm = $<HTMLFormElement>("post");
+let posts: Post[] = [];
+
+async function loadPosts() {
+  if (db) {
+    const { data, error } = await db.from("posts").select("id,title,body,photos,created_at").order("created_at", { ascending: false }).limit(50);
+    if (error) return say("Не вдалося завантажити новини. Перевірте інтернет.", true);
+    posts = data;
+  }
+  $("posts").replaceChildren(...posts.map((p) => {
+    const del = button("Видалити", "", async () => {
+      if (!del.dataset.sure) {
+        del.dataset.sure = "1";
+        del.textContent = "Точно видалити?";
+        return;
+      }
+      del.disabled = true;
+      if (db) {
+        const { data, error } = await db.from("posts").delete().eq("id", p.id).select("id");
+        if (error || !data.length) say("Не вдалося видалити. Спробуйте ще раз.", true);
+        else {
+          if (p.photos.length) await db.storage.from("life").remove(p.photos);
+          say("Новину видалено");
+        }
+      } else posts = posts.filter((x) => x !== p);
+      loadPosts();
+    }, `Видалити: ${p.title}`);
+    const row = el("article", "post", el("div", "", el("b", "", p.title), el("small", "", posted(p))), del);
+    if (p.photos.length) row.prepend(Object.assign(new Image(), { src: photoUrl(p.photos[0]), alt: "" }));
+    return row;
+  }));
+}
+
+/** Зменшуємо фото в браузері: швидше вантажиться, а геомітка й дані камери не потрапляють на сайт */
+async function shrink(file: File) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = el("canvas");
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("photo"))), "image/jpeg", 0.82));
+}
+
+postForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const publish = $<HTMLButtonElement>("publish");
+  const files = [...$("postPhotos").files!];
+  const title = $("postTitle").value.trim();
+  const body = $<HTMLTextAreaElement>("postBody").value.trim();
+  if (publish.disabled) return;
+  if (!title) return say("Впишіть заголовок.");
+  if (files.length > 10) return say("Можна додати до 10 фото.");
+  publish.disabled = true;
+  publish.textContent = "Публікуємо…";
+  const photos: string[] = [];
+  try {
+    if (db) {
+      for (const f of files) {
+        const name = `${crypto.randomUUID()}.jpg`;
+        const { error } = await db.storage.from("life").upload(name, await shrink(f), { contentType: "image/jpeg", cacheControl: "31536000" });
+        if (error) throw error;
+        photos.push(name);
+      }
+      const { error } = await db.from("posts").insert({ title, body, photos });
+      if (error) throw error;
+    } else posts = [{ id: crypto.randomUUID(), title, body, photos, created_at: new Date().toISOString() }, ...posts];
+    postForm.reset();
+    say("Опубліковано");
+    await loadPosts();
+  } catch {
+    // новини немає, тож і завантажені до неї фото прибираємо
+    if (db && photos.length) await db.storage.from("life").remove(photos);
+    say("Не вдалося опублікувати. Перевірте інтернет і фото, текст збережено на екрані.", true);
+  }
+  publish.disabled = false;
+  publish.textContent = "Опублікувати";
+});
+
 // ---------- друк ----------
 
 const paper = $("paper");
@@ -338,6 +428,7 @@ $("nav").addEventListener("click", (e) => {
   if (b.dataset.view === "day") return go(today());
   view = b.dataset.view as View;
   render();
+  if (view === "life") loadPosts();
 });
 search.addEventListener("input", () => { view = "all"; render(); });
 $("treba").addEventListener("input", render);
@@ -386,6 +477,7 @@ if (window.top !== window.self) {
       user = "";
       notes = [];
       search.value = "";
+      postForm.reset();
       if (sheet.open) sheet.close();
       go(today());
     } else if (user !== session!.user.id) {

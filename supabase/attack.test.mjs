@@ -14,7 +14,7 @@ const root = createClient(url, env.SECRET_KEY ?? env.SERVICE_ROLE_KEY, opt);
 const anon = createClient(url, pub, opt);
 const run = uuid().slice(0, 8);
 let ip = 0;
-const good = (x) => ({ id: uuid(), treba: "z", names: ["Івана"], amount: 0, agree: true, ...x });
+const good = (x) => ({ id: uuid(), treba: "z", names: ["Івана"], amount: 0, ...x });
 const post = (body, headers = {}, method = "POST") => fetch(`${url}/functions/v1/submit-note`, {
   method, body: method === "GET" ? undefined : typeof body === "string" ? body : JSON.stringify(body),
   headers: { "Content-Type": "application/json", Origin: "http://localhost:4321", "cf-connecting-ip": `${run}-${ip++}`, ...headers },
@@ -134,6 +134,54 @@ await test("staff: читає, відмічає, скасовує; імена й
   assert.ifError((await c.from("note_days").delete().eq("note_id", id)).error);
   assert.equal((await c.from("notes").delete().eq("id", id).select("id")).data?.length, 1);
   denied(await c.from("submit_log").select());
+});
+
+// ---- життя храму ----
+const jpg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: "image/jpeg" });
+const file = () => `${uuid()}.jpg`;
+await test("новини: читають усі, пише й видаляє лише staff", async () => {
+  const guest = await login("guest2", {});
+  const staff = await login("staff2", { app_metadata: { role: "staff" } });
+  for (const c of [anon, guest]) {
+    assert.ok((await c.from("posts").insert({ title: "Злам" })).error);
+    assert.ok((await c.storage.from("life").upload(file(), jpg)).error);
+  }
+  const name = file();
+  assert.ifError((await staff.storage.from("life").upload(name, jpg)).error);
+  const title = `Новина ${run}`;
+  assert.ifError((await staff.from("posts").insert({ title, photos: [name] })).error);
+  const { data } = await anon.from("posts").select().eq("title", title);
+  assert.equal(data.length, 1);
+  const { id } = data[0];
+  for (const c of [anon, guest]) {
+    denied(await c.from("posts").delete().eq("id", id).select());
+    denied(await c.from("posts").update({ title: "Злам" }).eq("id", id).select());
+    denied(await c.storage.from("life").remove([name]));
+    denied(await c.storage.from("life").list());
+  }
+  assert.equal((await fetch(`${url}/storage/v1/object/public/life/${name}`)).status, 200);
+  for (const bad of [{ title: " " }, { title: "а".repeat(121) }, { title: "x", body: "а".repeat(5001) }, { title: "x", photos: ["../notes.jpg"] }, { title: "x", photos: ["https://evil.example/1.jpg"] }, { title: "x", photos: Array.from({ length: 11 }, file) }, { title: "x", created_at: "2000-01-01" }]) {
+    assert.ok((await staff.from("posts").insert(bad)).error, JSON.stringify(bad).slice(0, 60));
+  }
+  assert.ok((await staff.storage.from("life").upload(`${uuid()}.svg`, new Blob(["<svg/>"], { type: "image/svg+xml" }))).error);
+  assert.equal((await staff.from("posts").delete().eq("id", id).select("id")).data.length, 1);
+  assert.equal((await staff.storage.from("life").remove([name])).data.length, 1);
+});
+
+// ---- строк зберігання ----
+const sql = (q) => execSync("docker exec -i supabase_db_hram psql -U postgres -v ON_ERROR_STOP=1 -qtA", { input: q }).toString().trim();
+await test("прочитана записка зникає за добу, непрочитана й сорокоуст лишаються", async () => {
+  const [old, fresh, unread, soro, past] = Array.from({ length: 5 }, uuid);
+  mine.push(old, fresh, unread, soro, past);
+  sql(`insert into public.notes (id, treba, kind, names, service_date) values
+      ('${old}','z',null,'{Х}',current_date-3), ('${fresh}','z',null,'{Х}',current_date-3), ('${unread}','u',null,'{Х}',current_date-60),
+      ('${soro}','s','z','{Х}',current_date-30), ('${past}','s','u','{Х}',current_date-45);
+    insert into public.note_days values ('${old}',current_date-2,now()-interval '25 hours'), ('${fresh}',current_date,now()-interval '1 hour'), ('${soro}',current_date-9,now()-interval '9 days');`);
+  assert.ok((await anon.rpc("purge_notes")).error);
+  sql("select public.purge_notes()");
+  const { data } = await root.from("notes").select("id").in("id", [old, fresh, unread, soro, past]);
+  assert.deepEqual(data.map((n) => n.id).sort(), [fresh, unread, soro].sort());
+  assert.equal(sql("select count(*) from cron.job where jobname='purge-notes' and active"), "1");
 });
 
 // прибираємо за собою

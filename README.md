@@ -15,8 +15,9 @@ npm run dev   # http://localhost:4321
 ## Що де лежить
 
 - `src/data/treby.ts`: перелік треб, назви та описи.
-- `src/pages/`: головна із запискою, `treby` (таїнства й календар вінчань), `rozklad`, `svyatyni`, `hram`.
+- `src/pages/`: головна із запискою, `treby` (таїнства й календар вінчань), `rozklad`, `svyatyni`, `hram`, `zhyttya`.
 - `src/pages/rozklad.astro`: розклад на місяць. Щомісяця впишіть новий, минулі дні ховаються самі.
+- `src/pages/zhyttya.astro`: «Життя храму». Новини храм публікує сам у кабінеті, вкладка «Новини».
 - `src/data/contacts.ts`: адреса, телефон, соцмережі.
 - `src/components/`: меню (`Nav`), перший екран (`Hero`), вибір треби, бланк і поради (`NoteForm`), дні поминання (`Memorial`), пожертва (`Give`), коротко про храм (`Temple`), контакти (`Footer`).
 - `src/scripts/note.ts`: логіка форми. Сюди підключатиметься надсилання.
@@ -24,7 +25,7 @@ npm run dev   # http://localhost:4321
 - `src/data/notes.ts`: дні сорокоуста, живі й спочилі. Перевірка: `npm test`.
 - `src/assets/`: фото храму.
 
-- `supabase/migrations/`: таблиці й права доступу.
+- `supabase/migrations/`: таблиці, права доступу, сховище фото й нічне видалення прочитаних записок.
 - `supabase/functions/submit-note/`: приймає записку, обмежує частоту, сповіщає в Telegram (без імен).
 - `supabase/functions/_shared/note.ts`: правила перевірки, спільні для форми й сервера.
 

@@ -60,9 +60,7 @@ const api = import.meta.env.PUBLIC_SUPABASE_URL;
 let id = crypto.randomUUID();
 const body = () => ({
   id, treba: treba().value, kind: kind() ?? null, names: parse(), date: date.value || null,
-  amount: Number($("sum").value),
-  agree: true, // прибрати після оновлення submit-note: стара версія на сервері ще вимагає це поле
-  website: $("website").value,
+  amount: Number($("sum").value), website: $("website").value,
 });
 const fieldOf: Record<Field, () => HTMLElement> = {
   treba: () => treba(), names: () => names, date: () => date, sum: () => $("sum"),

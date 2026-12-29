@@ -1,0 +1,57 @@
+---
+import Page from "../layouts/Page.astro";
+---
+<Page title="Життя храму, Свято-Хрестовоздвиженський храм" description="Новини, події, оголошення й фото Свято-Хрестовоздвиженського храму в Дніпрі." h1="Життя храму">
+  <section class="band">
+    <div class="in">
+      <p id="state" role="status">Завантажуємо новини…</p>
+      <div id="feed"></div>
+    </div>
+  </section>
+</Page>
+<script>
+  import { photoUrl, posted, type Post } from "../data/life";
+  const { PUBLIC_SUPABASE_URL: api, PUBLIC_SUPABASE_KEY: key } = import.meta.env;
+  const state = document.getElementById("state")!;
+  // усе через textContent і властивості, без innerHTML
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...kids: Node[]) => {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...kids);
+    return e;
+  };
+  const view = (p: Post) => el("article", {},
+    el("h2", { textContent: p.title }),
+    el("time", { dateTime: p.created_at, textContent: posted(p) }),
+    ...(p.body ? [el("p", { textContent: p.body })] : []),
+    ...(p.photos.length ? [el("div", { className: `photos${p.photos.length > 1 ? " many" : ""}` }, ...p.photos.map((name, i) =>
+      el("a", { href: photoUrl(name), target: "_blank", rel: "noopener" },
+        el("img", { loading: "lazy", src: photoUrl(name), alt: `${p.title}, фото ${i + 1}` }))))] : []));
+  async function load() {
+    let posts: Post[] = [];
+    if (api && key) {
+      // ponytail: останні 50 новин, далі потрібне гортання сторінок
+      const r = await fetch(`${api}/rest/v1/posts?select=id,title,body,photos,created_at&order=created_at.desc&limit=50`, { headers: { apikey: key }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw r.status;
+      posts = await r.json();
+    }
+    document.getElementById("feed")!.replaceChildren(...posts.map(view));
+    state.textContent = posts.length ? "" : "Тут з’являтимуться новини, оголошення й фото. Поки що їх немає.";
+  }
+  load().catch(() => { state.textContent = "Не вдалося завантажити новини. Перевірте інтернет і оновіть сторінку."; });
+</script>
+<style is:global>
+  #state:empty{display:none}
+  #feed article{max-width:820px}
+  #feed article+article{margin-top:clamp(36px,5vw,60px);padding-top:clamp(36px,5vw,60px);border-top:1px solid var(--line)}
+  #feed h2{font-size:clamp(28px,3.400vw,40px);overflow-wrap:anywhere}
+  #feed time{display:block;margin-top:6px;color:var(--soft)}
+  #feed p{margin-top:14px;white-space:pre-line;overflow-wrap:anywhere}
+  .photos{margin-top:20px}
+  .photos a{display:block}
+  .photos img{display:block;max-width:100%;max-height:80svh;border-radius:var(--sheet)}
+  .many{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px}
+  .many img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+</style>
+<style>
+  .band{padding-top:18px}
+</style>
