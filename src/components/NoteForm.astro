@@ -4,7 +4,8 @@ import { MAX_NAMES } from "../../supabase/functions/_shared/note.ts";
 const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
 // Пояснення надав храм
 const marks = [
-  ["ієр, прот", "перед ім’ям священника: протоієрея Віктора"],
+  ["ієр", "ієрея, священника"],
+  ["прот", "протоієрея"],
   ["мл", "младенця, до 7 років"],
   ["отр", "отрока чи отроковиці, від 7 до 14 років"],
   ["бол", "болящого, хворого"],
@@ -121,8 +122,8 @@ const marks = [
   .done .btn{margin-top:24px}
   .help h3{font-size:28px}
   .help p{margin-top:12px;max-width:29em}
-  .help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:12px 0 0}
+  .help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:12px 0 0}
   .help dt{font-weight:700;color:var(--red)}
-  .help dd{margin:0}
+  .help dd{margin:0;text-wrap:pretty}
   @media(max-width:860px){form{grid-template:"list" "paper" "help"/minmax(0,1fr)}}
 </style>
