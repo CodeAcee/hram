@@ -42,7 +42,8 @@ const marks = [
           <p class="hint" id="count" aria-live="polite"></p>
           <div id="dateBox" hidden>
             <label class="t" for="date">Бажана дата</label>
-            <input class="f" type="date" id="date" />
+            <input class="f" type="date" id="date" aria-describedby="dateHint" />
+            <p class="hint" id="dateHint"></p>
           </div>
           <label class="t" for="sum">Пожертва, грн <span>(за бажанням)</span></label>
           <div class="sums" data-sums="sum">
@@ -100,8 +101,8 @@ const marks = [
   .t span{font-weight:400;color:var(--soft)}
   textarea{display:block;width:100%;margin-top:8px;border:0;border-top:1px solid var(--rule);border-radius:0;padding:0 4px;font-size:24px;line-height:46px;min-height:276px;resize:vertical;background:repeating-linear-gradient(transparent 0 45px,var(--rule) 45px 46px) local}
   textarea:focus-visible{border-radius:4px;outline:2px solid var(--edge);outline-offset:6px}
-  #count:empty{display:none}
-  #count{margin-top:8px}
+  #count:empty,#dateHint:empty{display:none}
+  #count,#dateHint{margin-top:8px}
   .ok{display:flex;gap:14px;margin-top:28px;font-size:17px;line-height:1.45;cursor:pointer}
   .ok input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}
   .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

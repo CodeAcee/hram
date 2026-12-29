@@ -16,6 +16,9 @@ const parse = () => names.value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boo
 const plural = new Intl.PluralRules("uk");
 const word = (n: number) => ({ one: "ім’я", few: "імені" } as Record<string, string>)[plural.select(n)] ?? "імен";
 
+/** День поминання з розділу «Дев’ятий і сороковий день», підпис під датою */
+const memory = { day: "", title: "" };
+
 function refresh() {
   const t = treba().dataset;
   $("treba").textContent = t.title!;
@@ -25,6 +28,8 @@ function refresh() {
   // бланк за упокій чорний, о здравії червоний, як друковані записки в храмі
   $("paper").classList.toggle("dead", dead);
   $("namesHint").textContent = `Кожне ім’я з нового рядка, у родовому відмінку (за кого?): ${dead ? "Петра, Ганни" : "Івана, Марії"}.`;
+  // дату змінили або обрали іншу требу: підпис уже не про неї
+  $("dateHint").textContent = memory.day && date.value === memory.day && treba().value === "p" ? memory.title : "";
   const n = parse().length;
   $("count").textContent = n ? `У записці ${n} ${word(n)}` : "";
 }
@@ -137,7 +142,10 @@ document.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-pick]");
   if (!b) return;
   choose(b.dataset.pick!);
-  if (b.dataset.day) date.value = b.dataset.day;
+  if (b.dataset.day) {
+    date.value = memory.day = b.dataset.day;
+    memory.title = b.closest(".day")!.querySelector("h3")!.textContent!;
+  }
   show(false);
   refresh();
   clearErr();
