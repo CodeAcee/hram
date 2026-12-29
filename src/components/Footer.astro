@@ -1,0 +1,24 @@
+---
+import { address, hours, map, phone, social, tel } from "../data/contacts";
+---
+<footer id="kontakty">
+  <div class="in">
+    <h2>Контакти</h2>
+    <div>
+      <p><a class="tel" href={tel}>{phone}</a></p>
+      <p><a href={map} target="_blank" rel="noopener">{address}</a></p>
+      <p>Храм відчинено {hours}</p>
+    </div>
+    <p class="social">{social.map(([name, href]) => <a href={href} target="_blank" rel="noopener">{name}</a>)}</p>
+  </div>
+</footer>
+<style>
+  footer{background:var(--deep);color:#fff;padding:clamp(36px,5vw,64px) max(5vw,18px)}
+  .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:14px clamp(24px,5vw,64px);align-items:start}
+  h2{color:var(--glow)}
+  a{display:inline-flex;align-items:center;min-height:48px;color:#fff;text-decoration-color:#ffffff80;text-underline-offset:5px}
+  .tel{font:400 36px/1.2 var(--title);color:var(--glow);text-decoration:none}
+  .social{display:grid}
+  footer :focus-visible{outline-color:#fff}
+  @media(max-width:860px){.in{grid-template-columns:minmax(0,1fr)}.social{display:flex;flex-wrap:wrap;gap:0 26px}}
+</style>

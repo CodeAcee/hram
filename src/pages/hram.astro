@@ -1,0 +1,70 @@
+---
+import { Image } from "astro:assets";
+import Page from "../layouts/Page.astro";
+import doshka from "../assets/doshka.jpg";
+import ikonostas from "../assets/ikonostas.jpg";
+import shkola from "../assets/shkola.jpg";
+// Список надав храм
+const clergy = [
+  { name: "Протоієрей Іоанн Шокало", role: "настоятель храму", born: "12 листопада", angel: "26 листопада" },
+  { name: "Протоієрей Владислав Микитюк", role: "керівник військового відділу Дніпропетровської єпархії", born: "22 червня", angel: "7 жовтня" },
+  { name: "Протоієрей Олег Тарасов", born: "4 грудня", angel: "3 жовтня" },
+  { name: "Протоієрей Олексій Рожков", born: "14 березня", angel: "30 березня" },
+  { name: "Диякон Олександр Семибратов", born: "5 жовтня", angel: "6 грудня" },
+];
+---
+<Page title="Про храм, Свято-Хрестовоздвиженський храм, Дніпро" description="Свято-Хрестовоздвиженський храм у Дніпрі: престольні свята, священники, недільна школа «Воздвиження»." h1="Про храм">
+  <section class="band first">
+    <div class="in">
+      <div>
+        <p class="lead">Свято-Хрестовоздвиженський храм: одна з найстаріших церков Дніпропетровської єпархії Української Православної Церкви, пам’ятка архітектури місцевого значення.</p>
+        <h2>Храмові свята</h2>
+        <p><b>27 вересня</b>, Воздвиження Чесного і Животворящого Хреста Господнього</p>
+        <p><b>Третя неділя Великого посту</b>, Хрестопоклонна</p>
+      </div>
+      <Image class="pic" src={doshka} alt="Гранітна дошка на стіні храму: Свято-Хрестовоздвиженський храм, 1803–1817" loading="eager" quality={85} />
+    </div>
+  </section>
+  <section class="band pale">
+    <div class="in clergy">
+      <Image class="arch" src={ikonostas} alt="Іконостас храму: білі яруси із золотим різьбленням, панікадило, аналой із квітами" quality={85} />
+      <div>
+        <h2>Клірики храму</h2>
+        <ul>
+          {clergy.map((c) => (
+            <li>
+              <h3>{c.name}</h3>
+              {c.role && <p>{c.role}</p>}
+              <p class="soft">День народження {c.born}, день ангела {c.angel}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="shkola">
+    <div class="in">
+      <div>
+        <h2>Недільна школа «Воздвиження»</h2>
+        <p>Запрошуємо дітей різного віку для спілкування та навчання у православному дусі. Заняття щонеділі після літургії, у приміщенні недільної школи.</p>
+        <p>Діти співають і займаються музикою, говорять на православні теми, роблять поробки, листівки й аплікації, проходять ігрові квести. А ще п’ють чай зі смаколиками.</p>
+        <p><b>Викладачі:</b> Котенко Анна Миколаївна, Дем’янова Майя Володимирівна</p>
+      </div>
+      <Image class="pic" src={shkola} alt="Діти за столом розмальовують аркуш із фото храму" quality={85} />
+    </div>
+  </section>
+</Page>
+<style>
+  .first{padding-top:18px}
+  .pale{background:var(--pale)}
+  .in{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);gap:clamp(30px,5vw,72px);align-items:center}
+  .clergy{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+  .lead{font-size:clamp(20px,1.800vw,23px);margin:0 0 30px}
+  p{margin-top:12px;max-width:33em}
+  ul{list-style:none;margin:14px 0 0;padding:0}
+  li{padding:16px 0;border-bottom:1px solid var(--line)}
+  h3{font-size:26px}
+  li p{margin-top:4px}
+  .soft{color:var(--soft);font-size:17px}
+  @media(max-width:860px){.in,.clergy{grid-template-columns:minmax(0,1fr)}.arch{max-width:320px;margin:auto}}
+</style>

@@ -1,0 +1,67 @@
+---
+import Page from "../layouts/Page.astro";
+import { hours } from "../data/contacts";
+const eve = "Вечірнє богослужіння";
+const lit = "Божественна літургія";
+/** Розклад на місяць: дата, свято, служби. Новий місяць вписуємо сюди з афіші храму */
+const days: { day: string; feast?: string; great?: boolean; at: [string, string][] }[] = [
+  { day: "2027-01-15", at: [["15:00", `${eve}, після нього акафіст прп. Серафиму Саровському`]] },
+  { day: "2027-01-16", feast: "Субота перед Богоявленням. Прор. від 12-ти Малахії. Мч. Гордія", at: [["8:00", lit], ["15:00", eve]] },
+  { day: "2027-01-17", feast: "Неділя перед Богоявленням. Собор 70-ти апостолів", at: [["8:00", lit], ["15:00", eve]] },
+  { day: "2027-01-18", feast: "Навечір’я Богоявлення (Хрещенський святвечір)", at: [["6:45", `Царські часи. ${lit}, велике освячення води`], ["15:00", eve]] },
+  { day: "2027-01-19", feast: "Святе Богоявлення. Хрещення Господа Бога і Спаса нашого Іісуса Христа", great: true, at: [["6:45", `${lit}, велике освячення води`], ["15:00", eve]] },
+  { day: "2027-01-20", feast: "Післясвято Богоявлення. Собор святого славного Пророка, Предтечі і Хрестителя Господнього Іоанна", at: [["6:45", lit]] },
+  { day: "2027-01-22", at: [["15:00", `${eve}, після нього акафіст Богоявленню Господньому`]] },
+  { day: "2027-01-23", feast: "Післясвято Богоявлення. Свт. Феофана Затворника", at: [["8:00", lit], ["15:00", eve]] },
+  { day: "2027-01-24", feast: "Післясвято Богоявлення. Прп. Феодосія Великого", at: [["8:00", lit], ["15:00", eve]] },
+  { day: "2027-01-25", feast: "Післясвято Богоявлення. Мц. Татіани", at: [["6:45", lit]] },
+  { day: "2027-01-26", at: [["15:00", eve]] },
+  { day: "2027-01-27", feast: "Віддання свята Богоявлення. Рівноап. Ніни, просвітительки Грузії", at: [["6:45", lit]] },
+  { day: "2027-01-29", at: [["15:00", `${eve}, після нього акафіст прп. Антонію Великому`]] },
+  { day: "2027-01-30", feast: "Прп. Антонія Великого", at: [["8:00", lit], ["15:00", eve]] },
+  { day: "2027-01-31", feast: "Свтт. Афанасія і Кирила, архієп. Александрійських", at: [["8:00", lit]] },
+];
+const say = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00Z`).toLocaleDateString("uk", { timeZone: "UTC", ...o });
+---
+<Page title="Розклад богослужінь, Свято-Хрестовоздвиженський храм" description="Богослужіння у Свято-Хрестовоздвиженському храмі, Дніпро: дні, свята й години." h1="Розклад богослужінь">
+  <section class="band">
+    <div class="in">
+      <p class="lead">Січень 2027 року, від 15 числа. Храм відчинено {hours}.</p>
+      <p id="over" hidden>Цей розклад уже минув. Новий ось-ось з’явиться, а поки зателефонуйте до храму.</p>
+      <ol>
+        {days.map((d) => (
+          <li data-day={d.day} class:list={{ great: d.great }}>
+            <h2>{say(d.day, { day: "numeric", month: "long" })} <span>{say(d.day, { weekday: "long" })}</span></h2>
+            <div>
+              {d.feast && <p class="feast">{d.feast}</p>}
+              <dl>{d.at.map(([time, what]) => <><dt>{time}</dt><dd>{what}</dd></>)}</dl>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Page>
+<script>
+  import { today } from "../../supabase/functions/_shared/note.ts";
+  // минулі дні ховаємо, щоб найближча служба була першою
+  const days = [...document.querySelectorAll<HTMLElement>("[data-day]")];
+  days.forEach((d) => { d.hidden = d.dataset.day! < today(); });
+  document.getElementById("over")!.hidden = days.some((d) => !d.hidden);
+</script>
+<style>
+  .in{max-width:900px}
+  .band{padding-top:18px}
+  .lead{font-size:20px}
+  #over{margin-top:18px;font-weight:700}
+  ol{list-style:none;margin:20px 0 0;padding:0}
+  li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 32px;padding:20px 0;border-top:1px solid var(--line)}
+  h2{font-size:28px}
+  h2 span{display:block;font:400 17px/1.4 "PT Serif",Georgia,serif;color:var(--soft)}
+  .feast{margin-bottom:8px;color:var(--soft)}
+  .great .feast{color:var(--red);font-weight:700}
+  dl{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 12px;margin:0}
+  dt{font-weight:700;font-variant-numeric:tabular-nums}
+  dd{margin:0}
+  @media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}h2 span{display:inline}}
+</style>

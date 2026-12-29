@@ -15,8 +15,10 @@ npm run dev   # http://localhost:4321
 ## Що де лежить
 
 - `src/data/treby.ts`: перелік треб, назви та описи.
-- `src/components/`: меню й перший екран (`Header`), вибір треби, бланк і поради (`NoteForm`), дні поминання (`Memorial`), пожертва (`Give`), про храм і контакти (`Temple`).
-- `src/scripts/rays.ts`: власний WebGL-шейдер променів.
+- `src/pages/`: головна із запискою, `treby` (таїнства й календар вінчань), `rozklad`, `svyatyni`, `hram`.
+- `src/pages/rozklad.astro`: розклад на місяць. Щомісяця впишіть новий, минулі дні ховаються самі.
+- `src/data/contacts.ts`: адреса, телефон, соцмережі.
+- `src/components/`: меню (`Nav`), перший екран (`Hero`), вибір треби, бланк і поради (`NoteForm`), дні поминання (`Memorial`), пожертва (`Give`), коротко про храм (`Temple`), контакти (`Footer`).
 - `src/scripts/note.ts`: логіка форми. Сюди підключатиметься надсилання.
 - `src/pages/admin.astro`, `src/scripts/admin.ts`: кабінет храму (`/admin`) зі входом за поштою й паролем.
 - `src/data/notes.ts`: дні сорокоуста, живі й спочилі. Перевірка: `npm test`.

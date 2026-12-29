@@ -22,6 +22,8 @@ button,input,textarea{font:inherit;color:inherit}
 .f{display:block;width:100%;min-height:52px;border:1px solid var(--edge);border-radius:var(--r);background:#fff;padding:8px 14px;margin-top:8px}
 /* арка, як у прорізах дзвіниці */
 .arch{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:50% 50% var(--sheet) var(--sheet)/40% 40% var(--sheet) var(--sheet);border:5px solid #fff;outline:2px solid #b98a2e}
+/* горизонтальне фото */
+.pic{display:block;width:100%;height:auto;border-radius:var(--sheet)}
 /* окремими властивостями: у скороченому записі збирач CSS псує animation-timeline */
 @supports(animation-timeline:view()){.band .arch{animation-name:arch;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:view();animation-range:entry 10% entry 100%}@keyframes arch{from{clip-path:inset(45% 24% 0 24% round 200px 200px 0 0)}to{clip-path:inset(-3% -3% -3% -3% round 0)}}}
 /* суми одним рядком: чотири клітинки й поле */

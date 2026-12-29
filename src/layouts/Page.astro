@@ -1,0 +1,26 @@
+---
+import Base from "./Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+/** Сторінка сайту: меню, заголовок (або слот hero), зміст, контакти */
+interface Props { title: string; description: string; h1?: string }
+const { title, description, h1 } = Astro.props;
+const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
+---
+<Base title={title} description={description}>
+  <a class="skip" href="#main">Перейти до змісту</a>
+  <p class="demo">{live ? "Пробна версія сайту" : "Прототип: записки поки нікуди не надсилаються"}</p>
+  <header>
+    <Nav home={!h1} />
+    {h1 ? <div class="in"><h1>{h1}</h1></div> : <slot name="hero" />}
+  </header>
+  <main id="main"><slot /></main>
+  <Footer />
+</Base>
+<style>
+  .skip{position:absolute;left:12px;top:-80px;z-index:9;background:#fff;color:var(--red);padding:12px 18px;border-radius:var(--r)}
+  .skip:focus{top:12px}
+  .demo{background:var(--pale);font-size:16px;line-height:1.35;text-align:center;padding:6px 18px}
+  header{padding:10px max(5vw,18px) clamp(34px,4vw,56px);background:linear-gradient(170deg,#e2b45a 0,#f0d08a 38%,#fbecc8 72%,var(--bg) 100%)}
+  h1{font-size:clamp(39px,5vw,64px);color:var(--deep);margin-top:clamp(20px,3vw,40px)}
+</style>

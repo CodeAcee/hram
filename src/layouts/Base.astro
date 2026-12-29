@@ -25,10 +25,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     // Переходи сторінкою без «#…» в адресі
     const clean = () => history.replaceState(null, "", location.pathname + location.search);
     document.addEventListener("click", (e) => {
-      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-      const to = a && document.getElementById(a.hash.slice(1));
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
+      const to = a && a.origin + a.pathname === location.origin + location.pathname && document.getElementById(a.hash.slice(1));
       if (!to || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
+      a.closest<HTMLElement>(":popover-open")?.hidePopover();
       to.scrollIntoView();
       to.tabIndex = -1; // щоб клавіатура й екранний читач теж перейшли
       to.focus({ preventScroll: true });

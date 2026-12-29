@@ -2,13 +2,13 @@
 
 export type TrebaId = "z" | "a" | "u" | "s" | "m" | "p";
 
-// Назви ще має погодити настоятель
+// Назви надав храм
 export const titles: Record<TrebaId, string> = {
-  z: "За здоров’я", a: "За здоров’я на акафіст", u: "За упокій", s: "Сорокоуст", m: "Молебень", p: "Панахида",
+  z: "О здравії", a: "О здравії на акафіст", u: "За упокій", s: "Сорокоуст", m: "Молебень", p: "Панахида",
 };
 const withDate = "mp";
 
-export const MAX_NAMES = 30;
+export const MAX_NAMES = 10;
 export const MAX_NAME = 60;
 export const MAX_SUM = 100_000;
 
@@ -20,7 +20,7 @@ export interface NewNote {
   date: string;
   amount: number;
 }
-export type Field = "treba" | "kind" | "names" | "date" | "sum" | "agree";
+export type Field = "treba" | "kind" | "names" | "date" | "sum";
 export type Result = { note: NewNote } | { field: Field; error: string };
 
 /** Сьогодні за київським часом, де б не була людина чи сервер */
@@ -40,7 +40,7 @@ export function validate(input: unknown, now = today()): Result {
   }
   const treba = b.treba as TrebaId;
   const kind = treba === "s" ? (b.kind as "z" | "u") : null;
-  if (treba === "s" && kind !== "z" && kind !== "u") return { field: "kind", error: "Оберіть: за здоров’я чи за упокій." };
+  if (treba === "s" && kind !== "z" && kind !== "u") return { field: "kind", error: "Оберіть: о здравії чи за упокій." };
 
   if (!Array.isArray(b.names) || !b.names.length) return { field: "names", error: "Впишіть хоча б одне ім’я." };
   if (b.names.length > MAX_NAMES) return { field: "names", error: `В одній записці може бути до ${MAX_NAMES} імен. Решту подайте ще однією.` };
@@ -63,13 +63,12 @@ export function validate(input: unknown, now = today()): Result {
   if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0 || amount > MAX_SUM) {
     return { field: "sum", error: `Сума має бути від 0 до ${MAX_SUM.toLocaleString("uk")} грн.` };
   }
-  if (b.agree !== true) return { field: "agree", error: "Поставте позначку про згоду." };
   return { note: { id: b.id, treba, kind, names, date, amount } };
 }
 
 /** Повідомлення в Telegram. Імен тут немає навмисно: це чутливі дані */
 export function notice(n: NewNote, admin: string) {
-  const kind = n.kind ? (n.kind === "z" ? " за здоров’я" : " за упокій") : "";
+  const kind = n.kind ? (n.kind === "z" ? " о здравії" : " за упокій") : "";
   return [
     `Нова записка: ${titles[n.treba]}${kind}`,
     `Імен: ${n.names.length}. Дата: ${n.date.split("-").reverse().join(".")}.`,

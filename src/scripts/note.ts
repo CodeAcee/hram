@@ -1,11 +1,10 @@
-import { today, validate, yearAfter, type Field, type Result } from "../../supabase/functions/_shared/note.ts";
+import { titles, today, validate, yearAfter, type Field, type Result } from "../../supabase/functions/_shared/note.ts";
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 
 const form = $<HTMLFormElement>("note");
 const names = $<HTMLTextAreaElement>("names");
 const date = $("date");
-const agree = $("agree");
 const err = $("err");
 
 const treba = () => form.querySelector<HTMLInputElement>("[name=treba]:checked")!;
@@ -22,7 +21,7 @@ function refresh() {
   $("kindBox").hidden = !("kind" in t);
   $("dateBox").hidden = !("date" in t);
   const dead = "dead" in t || ("kind" in t && kind() === "u");
-  // бланк за упокій чорний, за здоров’я червоний, як друковані записки в храмі
+  // бланк за упокій чорний, о здравії червоний, як друковані записки в храмі
   $("paper").classList.toggle("dead", dead);
   $("namesHint").textContent = `Кожне ім’я з нового рядка, у родовому відмінку (за кого?): ${dead ? "Петра, Ганни" : "Івана, Марії"}.`;
   const n = parse().length;
@@ -61,10 +60,12 @@ const api = import.meta.env.PUBLIC_SUPABASE_URL;
 let id = crypto.randomUUID();
 const body = () => ({
   id, treba: treba().value, kind: kind() ?? null, names: parse(), date: date.value || null,
-  amount: Number($("sum").value), agree: agree.checked, website: $("website").value,
+  amount: Number($("sum").value),
+  agree: true, // прибрати після оновлення submit-note: стара версія на сервері ще вимагає це поле
+  website: $("website").value,
 });
 const fieldOf: Record<Field, () => HTMLElement> = {
-  treba: () => treba(), names: () => names, date: () => date, sum: () => $("sum"), agree: () => agree,
+  treba: () => treba(), names: () => names, date: () => date, sum: () => $("sum"),
   kind: () => form.querySelector<HTMLElement>("[name=kind]")!,
 };
 function fail(r: Extract<Result, { error: string }>) {
@@ -150,6 +151,9 @@ $("give").addEventListener("click", () => {
   $("giveMsg").textContent = v ? `На готовому сайті тут відкриється оплата ${v} грн.` : "Вкажіть суму пожертви.";
 });
 
+// посилання з інших сторінок одразу відкриває потрібну требу
+const want = new URLSearchParams(location.search).get("treba") ?? "";
+if (Object.hasOwn(titles, want)) choose(want);
 date.min = today();
 date.max = yearAfter(today());
 marks.forEach((m) => m());

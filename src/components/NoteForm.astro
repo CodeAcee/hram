@@ -1,7 +1,17 @@
 ---
 import { treby, sums } from "../data/treby";
+import { MAX_NAMES } from "../../supabase/functions/_shared/note.ts";
 const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// Пояснення надав храм
+const marks = [
+  ["ієр, прот", "перед ім’ям священника: протоієрея Віктора"],
+  ["мл", "младенця, до 7 років"],
+  ["отр", "отрока чи отроковиці, від 7 до 14 років"],
+  ["бол", "болящого, хворого"],
+  ["нп", "новопреставленого, до 40 днів після смерті"],
+  ["присн", "приснопам’ятного, у роковини й пам’ятні дні"],
+  ["уб", "убитого"],
+];
 ---
 <section class="band" id="zapyska">
   <div class="in">
@@ -22,7 +32,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
           <h3 id="treba" aria-live="polite">{treby[0].title}</h3>
           <fieldset id="kindBox" hidden>
             <legend>За кого сорокоуст?</legend>
-            <label><input type="radio" name="kind" value="z" />За здоров’я</label>
+            <label><input type="radio" name="kind" value="z" />О здравії</label>
             <label><input type="radio" name="kind" value="u" />За упокій</label>
           </fieldset>
           <label class="t" for="names">Імена</label>
@@ -38,7 +48,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
             {sums.map((s) => <button type="button" value={s} aria-pressed="false" aria-label={`${s} грн`}>{s}</button>)}
             <input class="f" id="sum" inputmode="numeric" placeholder="інша сума" autocomplete="off" />
           </div>
-          <label class="ok"><input type="checkbox" id="agree" /><span>Погоджуюся, щоб храм використав ці імена для молитовного поминання.</span></label>
           <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input id="website" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <p class="err" id="err" role="alert"></p>
           <button class="btn" id="submit">Надіслати записку</button>
@@ -50,14 +59,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
           <button type="button" class="btn" id="again">Подати ще одну</button>
         </div>
       </div>
-      <!-- Поради загальні; остаточний текст має погодити настоятель -->
       <div class="help">
-        <h3>Як писати імена</h3>
-        <p>Запитайте себе: «За кого молимося?» Івана, Марії, Софії.</p>
-        <p>Перед ім’ям можна додати слово: немовляти Софії, недужого Петра. Прізвища й по батькові не потрібні.</p>
-        <p>Пишіть ім’я, з яким людину хрестили. Якщо ви його не знаєте або людина нехрещена, запитайте священника.</p>
-        <p>Пожертва добровільна, записку можна подати й без неї.</p>
-        <p>Імена бачить лише храм. <a href={`${base}privacy/`}>Як ми бережемо ваші дані</a></p>
+        <h3>Як правильно заповнити записку</h3>
+        <p>Пишіть повне церковне ім’я, дане при хрещенні, у родовому відмінку: Марії, Іоанна, Миколая. В одній записці до {MAX_NAMES} імен.</p>
+        <p>Спочатку вписують священнослужителів із саном, далі рідних і близьких.</p>
+        <p>Перед ім’ям можна додати позначку:</p>
+        <dl>{marks.map(([m, text]) => <><dt>{m}</dt><dd>{text}</dd></>)}</dl>
+        <p>За потреби пишуть і повне слово: воїна, подорожуючого, ув’язненого.</p>
       </div>
     </form>
   </div>
@@ -92,12 +100,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   textarea:focus-visible{border-radius:4px;outline:2px solid var(--edge);outline-offset:6px}
   #count:empty{display:none}
   #count{margin-top:8px}
-  .ok{display:flex;gap:14px;margin:28px 0 24px;font-size:17px;line-height:1.45;cursor:pointer}
-  .ok input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}
   .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .btn{width:100%}
+  .btn{width:100%;margin-top:28px}
   .btn:disabled{opacity:.7;cursor:progress}
-  .err{color:#a3121f;font-weight:700;margin-bottom:16px}
+  .err{color:#a3121f;font-weight:700;margin-top:24px}
   .err:empty{display:none}
   [aria-invalid]{outline:2px solid #a3121f;outline-offset:4px}
   .done{text-align:center}
@@ -112,6 +118,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   .done .btn{margin-top:24px}
   .help h3{font-size:28px}
   .help p{margin-top:12px;max-width:29em}
-  .help a{color:var(--deep)}
+  .help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:12px 0 0}
+  .help dt{font-weight:700;color:var(--red)}
+  .help dd{margin:0}
   @media(max-width:860px){form{grid-template:"list" "paper" "help"/minmax(0,1fr)}}
 </style>

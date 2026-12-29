@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+import photo from "../assets/hram.jpg";
+---
+<div class="hero">
+  <div class="txt">
+    <h1>Свято-Хресто&shy;воздвиженський храм</h1>
+    <p>Подайте записку за рідних з дому. Її прочитають у храмі під час богослужіння.</p>
+    <div class="acts">
+      <a class="btn" href="#zapyska">Подати записку</a>
+      <a class="btn alt" href="#pozhertva">Пожертва храму</a>
+    </div>
+  </div>
+  <div class="gate"><Image class="arch" src={photo} alt="Червоно-білий храм із дзвіницею на тлі неба" loading="eager" fetchpriority="high" quality={88} /></div>
+</div>
+<style>
+  .hero{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,.850fr);gap:clamp(24px,5vw,72px);align-items:center;margin-top:clamp(14px,2.500vw,34px)}
+  h1{font-size:clamp(39px,6vw,78px);line-height:1.06;color:var(--deep)}
+  p{font-size:clamp(20px,1.800vw,23px);margin:22px 0 32px;max-width:27em}
+  .acts{display:flex;flex-wrap:wrap;gap:12px}
+  .gate{width:min(100%,60svh,500px);min-width:min(100%,330px);margin:auto}
+  .arch{object-position:58% 20%}
+  /* вхід: відчиняється арка, далі слова й кнопки */
+  .gate{animation:gate 1.300s cubic-bezier(.22,1,.36,1) backwards}
+  .txt>*{animation:rise .800s cubic-bezier(.22,1,.36,1) backwards}
+  .txt>p{animation-delay:.150s}
+  .acts{animation-delay:.300s!important}
+  @keyframes gate{from{clip-path:inset(60% 30% 0 30% round 200px 200px 0 0);transform:scale(.94)}to{clip-path:inset(-15% -15% -15% -15% round 0)}}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}}
+  @media(max-width:760px){
+    .hero{grid-template-columns:minmax(0,1fr);gap:34px}
+    .gate{min-width:0;width:min(82%,340px)}
+    .acts .btn{flex:1 1 220px}
+  }
+</style>
