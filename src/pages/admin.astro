@@ -6,7 +6,7 @@ import { treby } from "../data/treby";
 const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
 const views = [["day", "Сьогодні"], ["new", "Нові"], ["pay", "Оплата"], ["all", "Усі"], ["life", "Новини"]];
 ---
-<Base title="Кабінет храму" description="Кабінет храму" font="PT+Sans">
+<Base title="Кабінет храму" description="Кабінет храму" font="PT+Sans" closed>
   <div id="login" class="login" hidden>
     <Image src={photo} alt="" loading="eager" />
     <form id="loginForm">
