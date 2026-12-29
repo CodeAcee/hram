@@ -48,6 +48,7 @@ const marks = [
             {sums.map((s) => <button type="button" value={s} aria-pressed="false" aria-label={`${s} грн`}>{s}</button>)}
             <input class="f" id="sum" inputmode="numeric" placeholder="інша сума" autocomplete="off" />
           </div>
+          <label class="ok"><input type="checkbox" id="agree" /><span>Погоджуюся, щоб храм використав ці імена для молитовного поминання.</span></label>
           <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input id="website" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <p class="err" id="err" role="alert"></p>
           <button class="btn" id="submit">Надіслати записку</button>
@@ -100,8 +101,10 @@ const marks = [
   textarea:focus-visible{border-radius:4px;outline:2px solid var(--edge);outline-offset:6px}
   #count:empty{display:none}
   #count{margin-top:8px}
+  .ok{display:flex;gap:14px;margin-top:28px;font-size:17px;line-height:1.45;cursor:pointer}
+  .ok input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}
   .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .btn{width:100%;margin-top:28px}
+  .btn{width:100%;margin-top:24px}
   .btn:disabled{opacity:.7;cursor:progress}
   .err{color:#a3121f;font-weight:700;margin-top:24px}
   .err:empty{display:none}

@@ -20,7 +20,7 @@ export interface NewNote {
   date: string;
   amount: number;
 }
-export type Field = "treba" | "kind" | "names" | "date" | "sum";
+export type Field = "treba" | "kind" | "names" | "date" | "sum" | "agree";
 export type Result = { note: NewNote } | { field: Field; error: string };
 
 /** Сьогодні за київським часом, де б не була людина чи сервер */
@@ -63,6 +63,7 @@ export function validate(input: unknown, now = today()): Result {
   if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0 || amount > MAX_SUM) {
     return { field: "sum", error: `Сума має бути від 0 до ${MAX_SUM.toLocaleString("uk")} грн.` };
   }
+  if (b.agree !== true) return { field: "agree", error: "Поставте позначку про згоду." };
   return { note: { id: b.id, treba, kind, names, date, amount } };
 }
 

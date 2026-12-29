@@ -30,7 +30,7 @@ assert.equal(isDone({ treba: "s", done: ["2026-12-26"] }, "2026-12-27"), false);
 
 // правила форми: ті самі файли працюють на сервері
 const now = "2026-12-27";
-const good = { id: "3f0c8a52-6f0e-4b0a-9c57-0d4a8a1f2b3c", treba: "z", names: ["Івана"], amount: 0 };
+const good = { id: "3f0c8a52-6f0e-4b0a-9c57-0d4a8a1f2b3c", treba: "z", names: ["Івана"], amount: 0, agree: true };
 const field = (x) => validate({ ...good, ...x }, now).field;
 for (const names of [["Мар’яни"], ["Мар'яни"], ["Анни-Марії"], ["прот. Івана"], ["немовляти Ґалини"], [" Івана  Петра "], ["Й\u0438\u0306"]]) assert.equal(field({ names }), undefined, names[0]);
 for (const name of ["<img src=x onerror=alert(1)>", "https://evil.example", "evil.example", "'; drop table notes;--", "=cmd()", "Іван1", "И\u202Eван", "а\u0301\u0301\u0301\u0301", "\u0000", "", "я".repeat(61), 5, null, {}, ["Івана"]]) {
@@ -44,6 +44,7 @@ for (const date of ["2026-12-26", "2026-02-31", "2028-01-01", "tomorrow", 5]) as
 assert.equal(validate({ ...good, treba: "m", date: "2027-01-05" }, now).note.date, "2027-01-05");
 assert.equal(validate({ ...good, date: "2020-01-01" }, now).note.date, now); // без поля дати чужа дата ігнорується
 for (const kind of [undefined, null, "", "x", ["z"]]) assert.equal(field({ treba: "s", kind }), "kind");
+for (const agree of ["true", false, undefined]) assert.equal(field({ agree }), "agree");
 for (const x of [null, 1, "x", []]) assert.equal(validate(x, now).field, "treba");
 assert.doesNotMatch(notice(validate({ ...good, treba: "s", kind: "u", amount: 50 }, now).note, "https://x"), /Івана/); // імена не йдуть у Telegram
 

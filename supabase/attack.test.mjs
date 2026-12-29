@@ -14,7 +14,7 @@ const root = createClient(url, env.SECRET_KEY ?? env.SERVICE_ROLE_KEY, opt);
 const anon = createClient(url, pub, opt);
 const run = uuid().slice(0, 8);
 let ip = 0;
-const good = (x) => ({ id: uuid(), treba: "z", names: ["Івана"], amount: 0, ...x });
+const good = (x) => ({ id: uuid(), treba: "z", names: ["Івана"], amount: 0, agree: true, ...x });
 const post = (body, headers = {}, method = "POST") => fetch(`${url}/functions/v1/submit-note`, {
   method, body: method === "GET" ? undefined : typeof body === "string" ? body : JSON.stringify(body),
   headers: { "Content-Type": "application/json", Origin: "http://localhost:4321", "cf-connecting-ip": `${run}-${ip++}`, ...headers },

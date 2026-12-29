@@ -4,6 +4,17 @@ import Page from "../layouts/Page.astro";
 import doshka from "../assets/doshka.jpg";
 import ikonostas from "../assets/ikonostas.jpg";
 import shkola from "../assets/shkola.jpg";
+import shkola1 from "../assets/shkola-1.jpg";
+import shkola2 from "../assets/shkola-2.jpg";
+import shkola3 from "../assets/shkola-3.jpg";
+import shkola4 from "../assets/shkola-4.jpg";
+// Фото дітей: згоду батьків підтвердив храм
+const school = [
+  { src: shkola1, alt: "Учні й викладачі біля червоної стіни храму" },
+  { src: shkola2, alt: "Діти за столом із хрестом, викладеним з осіннього листя" },
+  { src: shkola3, alt: "Діти складають золоті хрестики з паперу" },
+  { src: shkola4, alt: "Викладачка розмовляє з дітьми у класі" },
+];
 // Список надав храм
 const clergy = [
   { name: "Протоієрей Іоанн Шокало", role: "настоятель храму", born: "12 листопада", angel: "26 листопада" },
@@ -50,8 +61,9 @@ const clergy = [
         <p>Діти співають і займаються музикою, говорять на православні теми, роблять поробки, листівки й аплікації, проходять ігрові квести. А ще п’ють чай зі смаколиками.</p>
         <p><b>Викладачі:</b> Котенко Анна Миколаївна, Дем’янова Майя Володимирівна</p>
       </div>
-      <Image class="pic" src={shkola} alt="Діти за столом розмальовують аркуш із фото храму" quality={85} />
+      <Image class="pic" src={shkola} alt="Учні недільної школи складають долоні сердечком біля виставки паперових пташок" quality={85} />
     </div>
+    <div class="photos">{school.map((p) => <Image class="pic" src={p.src} width={560} alt={p.alt} quality={82} />)}</div>
   </section>
 </Page>
 <style>
@@ -59,6 +71,9 @@ const clergy = [
   .pale{background:var(--pale)}
   .in{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);gap:clamp(30px,5vw,72px);align-items:center}
   .clergy{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+  .photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1180px;margin:clamp(28px,4vw,48px) auto 0}
+  .photos .pic{aspect-ratio:3/4;object-fit:cover;border-radius:var(--r)}
+  @media(max-width:860px){.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .lead{font-size:clamp(20px,1.800vw,23px);margin:0 0 30px}
   p{margin-top:12px;max-width:33em}
   ul{list-style:none;margin:14px 0 0;padding:0}
