@@ -1,6 +1,6 @@
 // Запуск: npm test
 import assert from "node:assert/strict";
-import { notice, validate } from "../../supabase/functions/_shared/note.ts";
+import { marks, notice, validate } from "../../supabase/functions/_shared/note.ts";
 import { addDays, dayNumber, isDead, isDone, isDue, memorial } from "./notes.ts";
 
 const s = { treba: "s", service_date: "2026-03-10" }; // проміжок захоплює переведення годинника
@@ -33,7 +33,8 @@ const now = "2026-12-27";
 const good = { id: "3f0c8a52-6f0e-4b0a-9c57-0d4a8a1f2b3c", treba: "z", names: ["Івана"], amount: 0, agree: true };
 const field = (x) => validate({ ...good, ...x }, now).field;
 for (const names of [["Мар’яни"], ["Мар'яни"], ["Анни-Марії"], ["прот. Івана"], ["немовляти Ґалини"], [" Івана  Петра "], ["Й\u0438\u0306"]]) assert.equal(field({ names }), undefined, names[0]);
-for (const name of ["<img src=x onerror=alert(1)>", "https://evil.example", "evil.example", "'; drop table notes;--", "=cmd()", "Іван1", "И\u202Eван", "а\u0301\u0301\u0301\u0301", "\u0000", "", "я".repeat(61), 5, null, {}, ["Івана"]]) {
+for (const [m] of marks) for (const n of [`${m} Івана`, `${m}Івана`]) assert.equal(field({ names: [n] }), undefined, n);
+for (const name of ["н.пр.evil.example", "<img src=x onerror=alert(1)>", "https://evil.example", "evil.example", "'; drop table notes;--", "=cmd()", "Іван1", "И\u202Eван", "а\u0301\u0301\u0301\u0301", "\u0000", "", "я".repeat(61), 5, null, {}, ["Івана"]]) {
   assert.equal(field({ names: [name] }), "names", String(name));
 }
 for (const names of [[], "Івана", null, Array(11).fill("Івана"), { length: 1, 0: "Івана" }]) assert.equal(field({ names }), "names");

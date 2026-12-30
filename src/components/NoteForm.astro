@@ -1,18 +1,7 @@
 ---
 import { treby, sums } from "../data/treby";
-import { MAX_NAMES } from "../../supabase/functions/_shared/note.ts";
+import { MAX_NAMES, marks } from "../../supabase/functions/_shared/note.ts";
 const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
-// Пояснення надав храм
-const marks = [
-  ["ієр", "ієрея, священника"],
-  ["прот", "протоієрея"],
-  ["мл", "младенця, до 7 років"],
-  ["отр", "отрока чи отроковиці, від 7 до 14 років"],
-  ["бол", "болящого, хворого"],
-  ["нп", "новопреставленого, до 40 днів після смерті"],
-  ["присн", "приснопам’ятного, у роковини й пам’ятні дні"],
-  ["уб", "убитого"],
-];
 ---
 <section class="band" id="zapyska">
   <div class="in">

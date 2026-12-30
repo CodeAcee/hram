@@ -31,6 +31,23 @@ export const yearAfter = (day: string) => `${Number(day.slice(0, 4)) + 1}${day.s
 const isDay = (s: string) => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 // літери з апострофом, дефісом і скороченням на кшталт «прот. Івана»; без посилань, тегів і невидимих знаків
 const NAME = /^\p{L}\p{M}{0,2}(?:[\p{L}'’ʼ-]\p{M}{0,2}|\.(?= |$)| (?! ))*$/u;
+/** Позначки перед ім’ям, порядок і пояснення надав храм */
+export const marks: [string, string][] = [
+  ["митр.", "митрополита"],
+  ["арх.єп.", "архієпископа"],
+  ["єп.", "єпископа"],
+  ["прот.", "протоієрея"],
+  ["іер.", "ієрея"],
+  ["диак.", "диякона"],
+  ["мл.", "младенця, до 7 років"],
+  ["отр.", "отрока чи отроковиці, від 7 до 14 років"],
+  ["бол.", "болящого, хворого"],
+  ["н.пр.", "новопреставленого, до 40 днів після смерті"],
+  ["пр.п.", "приснопам’ятного, у роковини й пам’ятні дні"],
+  ["уб.", "убитого"],
+];
+// крапка всередині «н.пр.» або «бол.Марії» без пробілу не помилка
+const MARKS = new RegExp(`^(?:(?:${marks.map(([m]) => m.replaceAll(".", "\\.")).join("|")}) ?)+(?=\\p{L})`, "iu");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 export function validate(input: unknown, now = today()): Result {
@@ -48,7 +65,7 @@ export function validate(input: unknown, now = today()): Result {
   for (const raw of b.names) {
     const name = typeof raw === "string" ? raw.slice(0, 200).normalize("NFC").trim().replace(/\s+/g, " ") : "";
     if (name.length > MAX_NAME) return { field: "names", error: `Ім’я задовге: «${name.slice(0, 20)}…». Пишіть кожне з нового рядка.` };
-    if (!NAME.test(name)) return { field: "names", error: `Перевірте ім’я «${name.slice(0, 30)}»: тут мають бути лише літери.` };
+    if (!NAME.test(name.replace(MARKS, ""))) return { field: "names", error: `Перевірте ім’я «${name.slice(0, 30)}»: тут мають бути лише літери.` };
     names.push(name);
   }
 
