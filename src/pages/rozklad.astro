@@ -1,6 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
-import { hours } from "../data/contacts";
+import { hours, telegram } from "../data/contacts";
 const eve = "Вечірнє богослужіння";
 const lit = "Божественна літургія";
 /** Розклад на місяць: дата, свято, служби. Новий місяць вписуємо сюди з афіші храму */
@@ -38,7 +38,7 @@ const say = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00Z`
   <section class="band">
     <div class="in">
       <p class="lead">Січень 2027 року. Храм відчинено {hours}.</p>
-      <p id="over" hidden>Цей розклад уже минув. Новий ось-ось з’явиться, а поки зателефонуйте до храму.</p>
+      <p id="over" hidden>Цей розклад уже минув. Новий ось-ось з’явиться, а поки <a href={telegram} target="_blank" rel="noopener">напишіть храму в Telegram</a>.</p>
       <ol>
         {days.map((d) => (
           <li data-day={d.day} class:list={{ great: d.great }}>

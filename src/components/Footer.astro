@@ -1,13 +1,12 @@
 ---
-import { address, email, hours, map, phone, social, tel } from "../data/contacts";
+import { address, hours, map, phone, social, telegram } from "../data/contacts";
 ---
 <footer id="kontakty">
   <div class="in">
     <h2>Контакти</h2>
     <div>
-      <p><a class="tel" href={tel}>{phone}</a></p>
+      <p><a class="tel" href={telegram} target="_blank" rel="noopener">{phone}</a><br />Пишіть у Telegram</p>
       <p><a href={map} target="_blank" rel="noopener">{address}</a></p>
-      <p><a href={`mailto:${email}`}>{email}</a></p>
       <p>Храм відчинено {hours}</p>
     </div>
     <p class="social">{social.map(([name, href]) => <a href={href} target="_blank" rel="noopener">{name}</a>)}</p>

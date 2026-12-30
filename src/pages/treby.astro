@@ -1,6 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
-import { phone, tel } from "../data/contacts";
+import { phone, telegram } from "../data/contacts";
 import { treby } from "../data/treby";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // Тексти надав храм
@@ -54,8 +54,8 @@ const closed = [
       </div>
       <div>
         <h2>Треби за домовленістю</h2>
-        <p>Про хрещення, вінчання, освячення й приїзд священника додому домовляйтеся телефоном.</p>
-        <a class="btn alt" href={tel}>{phone}</a>
+        <p>Про хрещення, вінчання, освячення й приїзд священника додому домовляйтеся в Telegram за номером {phone}. Запис лише в Telegram.</p>
+        <a class="btn alt" href={telegram} target="_blank" rel="noopener">Написати в Telegram</a>
       </div>
     </div>
     <div class="in">

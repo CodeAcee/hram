@@ -6,13 +6,13 @@ import Memorial from "../components/Memorial.astro";
 import Temple from "../components/Temple.astro";
 import Give from "../components/Give.astro";
 import photo from "../assets/hram.jpg";
-import { address, email, hours, map, social, tel } from "../data/contacts";
+import { address, hours, map, social } from "../data/contacts";
 const abs = (path: string) => new URL(path, Astro.site).href;
 /** Дані про храм для пошуковиків, https://schema.org/Church */
 const church = {
   "@context": "https://schema.org", "@type": "Church",
   name: "Свято-Хрестовоздвиженський храм",
-  url: abs(Astro.url.pathname), image: abs(photo.src), telephone: tel.slice(4), email, hasMap: map,
+  url: abs(Astro.url.pathname), image: abs(photo.src), hasMap: map,
   address: { "@type": "PostalAddress", streetAddress: address.replace("м. Дніпро, ", ""), addressLocality: "Дніпро", addressCountry: "UA" },
   openingHours: `Mo-Su ${hours.split("–").map((h) => h.padStart(5, "0")).join("-")}`,
   sameAs: social.map(([, href]) => href),

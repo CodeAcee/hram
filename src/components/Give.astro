@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import photo from "../assets/ikona.jpg";
+import { jar, jarCard } from "../data/contacts";
 import { sums } from "../data/treby";
 ---
 <section class="band" id="pozhertva">
@@ -8,14 +9,14 @@ import { sums } from "../data/treby";
     <Image class="arch" src={photo} alt="Ікона Божої Матері в різьбленому кіоті, перед нею свічник і квіти" quality={85} />
     <div>
       <h2>Пожертва храму</h2>
-      <p>Ви можете підтримати храм будь-якою сумою, за бажанням.</p>
+      <p>На утримання храму, за молитву, благодійність. Сума будь-яка, за бажанням.</p>
       <label for="gift">Сума, грн</label>
       <div class="sums" data-sums="gift">
         {sums.map((s) => <button type="button" value={s} aria-pressed="false" aria-label={`${s} грн`}>{s}</button>)}
         <input class="f" id="gift" inputmode="numeric" placeholder="інша сума" autocomplete="off" />
       </div>
-      <button type="button" class="btn" id="give">Перейти до оплати</button>
-      <p id="giveMsg" role="status"></p>
+      <a class="btn" id="give" href={jar} target="_blank" rel="noopener">Перейти до пожертви</a>
+      <p>Відкриється Банка monobank. Можна й переказати на її картку: <b class="card">{jarCard}</b></p>
     </div>
   </div>
 </section>
@@ -27,6 +28,7 @@ import { sums } from "../data/treby";
   p{margin-top:12px;max-width:28em}
   label{display:block;font-weight:700;margin-top:24px}
   .sums{max-width:540px;color:var(--ink)}
+  .card{display:inline-block;user-select:all;-webkit-user-select:all;white-space:nowrap}
   .btn{margin-top:20px;background:var(--glow);color:var(--deep)}
   @media(hover:hover){.btn:hover{background:#fff}}
   .band :focus-visible{outline-color:#fff}

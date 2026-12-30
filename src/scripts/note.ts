@@ -1,3 +1,4 @@
+import { jar } from "../data/contacts";
 import { titles, today, validate, yearAfter, type Field, type Result } from "../../supabase/functions/_shared/note.ts";
 
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
@@ -33,6 +34,9 @@ function refresh() {
   const n = parse().length;
   $("count").textContent = n ? `У записці ${n} ${word(n)}` : "";
 }
+
+/** Банка з уже вписаною сумою */
+const jarFor = (sum: number) => sum ? `${jar}?a=${sum}` : jar;
 
 /** Кнопки з сумами + поле «інша сума» */
 const marks: (() => void)[] = [];
@@ -121,7 +125,10 @@ form.addEventListener("submit", async (e) => {
   }
   $("doneNames").replaceChildren(...parse().map((n) => Object.assign(document.createElement("li"), { textContent: n })));
   const sum = Number($("sum").value);
-  $("doneSum").textContent = sum ? `Пожертва: ${sum} грн. ${api ? "Оплату на сайті ще не підключено." : "На готовому сайті тут відкриється оплата."}` : "Без пожертви.";
+  $("doneSum").textContent = sum ? `Пожертва: ${sum} грн` : "Без пожертви.";
+  const pay = $<HTMLAnchorElement>("pay");
+  pay.hidden = !sum;
+  pay.href = jarFor(sum);
   show(true);
   $("done").focus({ preventScroll: true });
   $("paper").scrollIntoView();
@@ -153,9 +160,8 @@ document.addEventListener("click", (e) => {
   names.focus({ preventScroll: true });
 });
 
-$("give").addEventListener("click", () => {
-  const v = Number($("gift").value);
-  $("giveMsg").textContent = v ? `На готовому сайті тут відкриється оплата ${v} грн.` : "Вкажіть суму пожертви.";
+$<HTMLAnchorElement>("give").addEventListener("click", (e) => {
+  (e.currentTarget as HTMLAnchorElement).href = jarFor(Number($("gift").value));
 });
 
 // посилання з інших сторінок одразу відкриває потрібну требу
