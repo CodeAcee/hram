@@ -9,7 +9,7 @@ const live = !!import.meta.env.PUBLIC_SUPABASE_URL;
 ---
 <Base title={title} description={description}>
   <a class="skip" href="#main">Перейти до змісту</a>
-  <p class="demo">{live ? "Пробна версія сайту" : "Прототип: записки поки нікуди не надсилаються"}</p>
+  {!live && <p class="demo">Прототип: записки поки нікуди не надсилаються</p>}
   <header>
     <Nav home={!h1} />
     {h1 ? <div class="in"><h1>{h1}</h1></div> : <slot name="hero" />}
